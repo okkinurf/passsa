@@ -576,6 +576,14 @@ async fn pick_vault_import_file(
     Ok(true)
 }
 
+fn focus_main_window(app: &AppHandle) {
+    if let Ok(window) = window(app) {
+        let _ = window.show();
+        let _ = window.unminimize();
+        let _ = window.set_focus();
+    }
+}
+
 fn create_quick_access_window(app: &AppHandle) -> Result<WebviewWindow, String> {
     if let Some(window) = app.get_webview_window("quick_access") {
         return Ok(window);
@@ -749,7 +757,16 @@ pub fn run() {
             }
         })
         .build();
-    tauri::Builder::default()
+    let mut builder = tauri::Builder::default();
+    // Must be the first plugin, so that a second launch ends before it starts
+    // its own backend. Debug builds use a separate throwaway profile and may
+    // run next to the installed app.
+    if !cfg!(debug_assertions) {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            focus_main_window(app);
+        }));
+    }
+    builder
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())

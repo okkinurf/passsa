@@ -5,6 +5,13 @@ const { generateTotp } = require('../totp');
 const { FREE_SOLID_ICONS, FREE_SOLID_ICON_SET, defaultIconForCategory } = require('../core/category-icons');
 const { deriveVaultKey, normalizeKdfParams, isCurrentKdf, LEGACY_KDF, CURRENT_KDF } = require('../auth-crypto');
 
+const VAULT_CHANGED_MESSAGE = 'Vault sudah diubah oleh PassSa lain yang sedang terbuka. Perubahan ini belum disimpan. Tutup PassSa yang lain, lalu coba lagi.';
+
+// Every encryption uses a fresh nonce, so nonce + tag identify one saved vault.
+function envelopeRevision(envelope) {
+  return envelope ? `${envelope.nonce}:${envelope.tag}` : '';
+}
+
 class VaultService {
   constructor(store, authService) {
     this.store = store;
@@ -14,10 +21,15 @@ class VaultService {
     // the same work. The cache is memory-only, scoped to the exact vault key,
     // and invalidated after every write or lock.
     this.documentCache = null;
+    // Revision on disk that this session last read or wrote; null = unknown.
+    this.knownRevision = null;
+    // Last revision this process wrote; its own queued writes are no conflict.
+    this.ownRevision = null;
   }
 
   clearCache() {
     this.documentCache = null;
+    this.knownRevision = null;
   }
 
   async documentReference() {
@@ -30,18 +42,21 @@ class VaultService {
 
     const promise = (async () => {
       const file = await this.store.read();
-      return decryptVaultData(file.vaults[user.id], key);
+      const envelope = file.vaults[user.id];
+      return { document: decryptVaultData(envelope, key), revision: envelopeRevision(envelope) };
     })();
-    this.documentCache = { userId: user.id, key, promise };
+    const documentPromise = promise.then((result) => result.document);
+    this.documentCache = { userId: user.id, key, promise: documentPromise };
     try {
-      const document = await promise;
+      const { document, revision } = await promise;
       // Do not retain a failed or superseded session's plaintext snapshot.
-      if (this.documentCache?.promise === promise) {
+      if (this.documentCache?.promise === documentPromise) {
         this.documentCache = { userId: user.id, key, document };
+        this.knownRevision = revision;
       }
       return document;
     } catch (error) {
-      if (this.documentCache?.promise === promise) this.clearCache();
+      if (this.documentCache?.promise === documentPromise) this.clearCache();
       throw error;
     }
   }
@@ -62,6 +77,7 @@ class VaultService {
     const { user } = this.authService.context();
     const file = await this.store.read();
     if (file.vaults?.[user.id]) return false;
+    this.knownRevision = '';
     await this.writeDocument({ version: 2, items: [], categories: [] });
     return true;
   }
@@ -96,12 +112,27 @@ class VaultService {
       kdf: normalizeKdfParams(kdf, CURRENT_KDF),
       updatedAt: new Date().toISOString(),
     };
-    await this.store.update((file) => {
-      file.vaults ||= {};
-      file.vaults[user.id] = envelope;
-      return file;
-    });
+    const expectedRevision = this.knownRevision;
+    const nextRevision = envelopeRevision(envelope);
+    try {
+      await this.store.update((file) => {
+        file.vaults ||= {};
+        // The whole vault is replaced, so never write over a version that
+        // another PassSa process saved after this session read it.
+        const diskRevision = envelopeRevision(file.vaults[user.id]);
+        if (expectedRevision !== null && diskRevision !== expectedRevision && diskRevision !== this.ownRevision) {
+          throw new Error(VAULT_CHANGED_MESSAGE);
+        }
+        file.vaults[user.id] = envelope;
+        this.ownRevision = nextRevision;
+        return file;
+      });
+    } catch (error) {
+      this.clearCache();
+      throw error;
+    }
     this.clearCache();
+    this.knownRevision = nextRevision;
   }
 
   async rekey(nextKey, kdf = CURRENT_KDF) {
@@ -130,6 +161,12 @@ class VaultService {
     if (!file.vaults[user.id]) {
       await this.writeDocument({ version: 2, items: [], categories: [] });
       file = await this.store.read();
+    }
+    // A sync may replace the vault based on this snapshot, not on older data.
+    const revision = envelopeRevision(file.vaults[user.id]);
+    if (this.knownRevision !== revision) {
+      this.clearCache();
+      this.knownRevision = revision;
     }
     return {
       schemaVersion: 1,

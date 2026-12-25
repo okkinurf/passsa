@@ -48,4 +48,8 @@ if (!fs.existsSync(path.join(root, 'scripts', 'prepare-tauri-runtime.js'))) fail
 const cargo = fs.readFileSync(cargoPath, 'utf8');
 if (!cargo.includes('keyring =') || !cargo.includes('tauri-plugin-clipboard-manager') || !cargo.includes('tauri-plugin-opener')) fail('secure storage OS, clipboard native, dan pembuka tautan Tauri wajib diaktifkan.');
 
+const rustSource = fs.readFileSync(projectPath('src-tauri', 'src', 'lib.rs'), 'utf8');
+const firstPlugin = rustSource.slice(rustSource.indexOf('tauri::Builder::default()')).match(/\.plugin\(\s*([\w:]+)/)?.[1];
+if (!cargo.includes('tauri-plugin-single-instance') || firstPlugin !== 'tauri_plugin_single_instance::init') fail('perlindungan satu instance wajib aktif dan menjadi plugin pertama.');
+
 if (!process.exitCode) console.log('Tauri v2 config lulus: frontend, Node sidecar, penyimpanan OS, native clipboard, keamanan CSP, capability, dan target Windows/Linux/macOS tervalidasi.');
