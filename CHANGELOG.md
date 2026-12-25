@@ -4,6 +4,8 @@ Perubahan release terbaru dirangkum di sini. Riwayat versi sebelumnya tersedia d
 
 ## [Belum dirilis]
 
+## [0.3.0] - 2026-12-25
+
 ### Diubah
 
 - Tampilan disegarkan: daftar item berupa baris rata dengan garis tipis, ikon aksi redup sampai baris disorot, bintang favorit berwarna emas, dan isi vault tampil sebagai satu panel.
