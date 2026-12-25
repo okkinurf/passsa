@@ -4,6 +4,14 @@ Perubahan release terbaru dirangkum di sini. Riwayat versi sebelumnya tersedia d
 
 ## [Belum dirilis]
 
+### Keamanan
+
+- Dependensi npm untuk pengembangan (electron, undici, tar, cross-spawn, minimatch, semver, glob, fast-uri) dan crate `cookie` diperbarui ke versi yang ditambal; `npm audit` kini melaporkan 0 kerentanan.
+
+### Dokumentasi
+
+- README dan batas yang diketahui kini menjelaskan keadaan aplikasi pada 0.3.1.
+
 ## [0.3.1] - 2026-12-25
 
 ### Diperbaiki
