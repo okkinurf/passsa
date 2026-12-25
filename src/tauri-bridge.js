@@ -6,7 +6,15 @@
   if (window.passsa) return;
 
   const tauri = window.__TAURI__;
-  const invoke = tauri?.core?.invoke || tauri?.invoke;
+  const rawInvoke = tauri?.core?.invoke || tauri?.invoke;
+  // Tauri menolak dengan teks biasa; renderer membaca error.message seperti pada Electron.
+  const toError = (reason) => {
+    if (reason && typeof reason === 'object' && typeof reason.message === 'string') return reason;
+    return new Error(typeof reason === 'string' ? reason : '');
+  };
+  const invoke = typeof rawInvoke === 'function'
+    ? (...args) => Promise.resolve().then(() => rawInvoke(...args)).catch((reason) => { throw toError(reason); })
+    : undefined;
   const isTauri = typeof invoke === 'function';
   const pending = (feature) => ({
     ok: false,
@@ -43,6 +51,7 @@
     devBypassLogin: () => backend('auth:dev-bypass-login'),
     googleLogin: () => backend('auth:google-start'),
     googleComplete: (challengeId, password, localIdentifier) => backend('auth:google-complete', { challengeId, password, localIdentifier }),
+    copyTwoFactorSetupKey: (challengeId) => backend('auth:2fa-copy-setup-key', { challengeId }),
     twoFactorComplete: (challengeId, code, recovery = false, setupSecret = '') => backend('auth:2fa-complete', { challengeId, code, recovery, setupSecret }),
     twoFactorStatus: () => backend('auth:2fa-status'),
     twoFactorSetupStart: () => backend('auth:2fa-setup-start'),

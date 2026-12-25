@@ -95,6 +95,16 @@ async function main() {
     const copied = await request('vault:copy-entry', created.result.item.id, 'password');
     assert.equal(copied.clipboardText, 'not-a-real-credential', 'copy harus melewati sidecar ke batas clipboard native');
 
+    const themed = await request('window:set-theme', { theme: 'dark', palette: 'ocean' });
+    assert.ok(!themed.error, 'tema harus dapat diganti tanpa galat pada jendela tiruan');
+
+    const opened = await request('quick-access:open-item', created.result.item.id);
+    assert.equal(opened.result?.ok, true, 'Quick Access harus dapat membuka credential');
+    assert.ok(
+      opened.events?.some((event) => event.event === 'quick-access:open-item' && event.payload === created.result.item.id),
+      'membuka dari Quick Access harus mengirim event ke jendela utama',
+    );
+
     const locked = await request('auth:lock');
     assert.equal(locked.result?.ok, true, 'vault harus dapat dikunci');
     assert.equal(await request('auth:session').then((response) => response.result), null, 'sesi harus ditutup setelah lock');

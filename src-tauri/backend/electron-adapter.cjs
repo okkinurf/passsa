@@ -48,6 +48,7 @@ const safeStorage = {
 
 class FakeWebContents extends EventEmitter {
   send(event, payload) { pendingEvents.push({ event, payload }); }
+  isLoading() { return false; }
   setWindowOpenHandler() {}
   setPermissionRequestHandler() {}
 }

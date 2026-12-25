@@ -435,6 +435,12 @@ async fn backend_request(
                         let _ = quick_window.emit(name, payload);
                     }
                 } else {
+                    if name == "quick-access:open-item" {
+                        if let Some(quick_window) = app.get_webview_window("quick_access") {
+                            let _ = quick_window.hide();
+                        }
+                        focus_main_window(&app);
+                    }
                     let _ = app.emit(name, payload);
                 }
             }
