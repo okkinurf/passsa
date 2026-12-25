@@ -11,6 +11,8 @@ Halaman ini mencatat perilaku penting yang belum tersedia atau batas dukungan sa
 ## Fitur desktop Tauri
 
 - Windows Hello/biometrik, browser autofill/Native Messaging, dan minimize-to-tray masih terbatas pada runtime kompatibilitas Electron; belum tersedia di Tauri.
+- Menutup jendela utama mengakhiri aplikasi. Karena belum ada ikon tray, pintasan Quick Access hanya aktif selama PassSa terbuka.
+- Vault terkunci otomatis setelah 5 menit tanpa aktivitas, tetapi belum terkunci otomatis saat layar dikunci atau perangkat masuk mode sleep; perilaku itu baru ada di runtime Electron.
 - Sinkronisasi cloud bersifat opsional dan dilakukan manual, bukan sinkronisasi latar belakang.
 - Pemeriksaan versi memberi tahu pengguna dan mengarah ke halaman release; aplikasi tidak mengunduh atau memasang update secara diam-diam.
 - Login langsung hanya mengurangi langkah membuka vault pada profil perangkat tersebut. Jangan gunakan pada akun OS atau perangkat yang dipakai bersama.

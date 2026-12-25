@@ -6,7 +6,7 @@
 
 **Password manager desktop local-first.** Rahasia tetap di vault lokal terenkripsi; sinkronisasi cloud bersifat opsional.
 
-[Unduhan](#unduhan) · [Tampilan](#tampilan) · [Fitur](#fitur) · [Keamanan](#keamanan) · [Build dari source](#build-dari-source)
+[Unduhan](#unduhan) · [Status](#status-saat-ini) · [Tampilan](#tampilan) · [Fitur](#fitur) · [Keamanan](#keamanan) · [Build dari source](#build-dari-source)
 
 ![Tauri v2](https://img.shields.io/badge/Tauri-v2-24C8DB?logo=tauri&logoColor=white)
 ![Windows, macOS, Linux](https://img.shields.io/badge/desktop-Windows%20%7C%20macOS%20%7C%20Linux-3569a8)
@@ -21,6 +21,25 @@ PassSa menyimpan **credential, secure note, dan kode authenticator TOTP** dalam 
 > [!WARNING]
 > PassSa masih **development preview**, belum diaudit keamanan secara independen, dan belum ditujukan untuk menyimpan credential kritis. Buat backup terenkripsi sebelum menguji.
 
+## Status saat ini
+
+Versi terbaru adalah **0.3.1** (development preview), berjalan di atas Tauri v2.
+
+| Bagian | Keadaan |
+| --- | --- |
+| Windows x64 | Installer 0.3.1 sudah dicoba langsung: pemasangan, buat akun, tambah item, kunci dan masuk kembali, serta buka dan tutup aplikasi berjalan baik. |
+| macOS Apple Silicon, Linux x64 | Paket dibangun dan diuji otomatis di CI; belum dicoba langsung oleh pengembang pada rilis ini. |
+| Vault, secure note, authenticator TOTP, Quick Access, backup, sinkronisasi manual | Tersedia. |
+| Windows Hello, autofill browser, minimize-to-tray | Belum tersedia di versi Tauri. |
+
+Perilaku yang perlu diketahui:
+
+- PassSa hanya berjalan satu kali; membuka ulang menampilkan jendela yang sudah ada.
+- Menutup jendela utama mengakhiri aplikasi. Belum ada ikon tray, sehingga pintasan Quick Access hanya aktif selama PassSa terbuka.
+- Vault terkunci otomatis setelah 5 menit tanpa aktivitas. Penguncian saat layar dikunci atau perangkat sleep belum tersedia di versi Tauri.
+
+Daftar lengkap ada di [batas yang diketahui](KNOWN-LIMITS.md).
+
 ## Tampilan
 
 | Masuk | Daftar item |
@@ -34,7 +53,7 @@ Tangkapan layar dari PassSa v0.3 di Windows dengan data contoh.
 - **Vault:** login, secure notes, custom fields, kategori, grup, tags, favorit, riwayat, recycle bin, dan pencarian.
 - **Authenticator:** simpan seed TOTP terenkripsi, lihat kode berjalan, dan salin dengan sekali klik.
 - **Quick Access:** buka pencarian credential dengan `Alt + Shift + P`; pin item dan salin data yang diperlukan.
-- **Metode masuk:** password, password + TOTP, atau buka langsung pada profil perangkat pribadi. Opsi diatur dari Pengaturan.
+- **Metode masuk:** password, password + TOTP, atau buka langsung pada profil perangkat pribadi. Opsi diatur dari Pengaturan. Windows Hello belum tersedia di versi Tauri.
 - **Tema:** mode terang/gelap/sistem, sepuluh palet aksen, dan opacity jendela utama.
 - **Backup dan transfer:** file backup `.passsa` terenkripsi; CSV tersedia dengan peringatan bahwa isinya plaintext.
 - **Sinkronisasi manual:** snapshot vault terenkripsi melalui Google Drive atau Amazon S3/S3-compatible.
@@ -77,6 +96,8 @@ Di Linux, jadikan AppImage dapat dijalankan bila diperlukan dengan `chmod +x Pas
 - Login langsung menyimpan kemudahan membuka vault pada perangkat tersebut dan **bukan** pengganti autentikasi pada perangkat bersama.
 - Profil Tauri terpisah dari instalasi Electron lama. Data lama tidak dimigrasikan atau dihapus otomatis; pindahkan vault melalui backup `.passsa`.
 - Dataset dummy dan tombol lewati-login developer hanya tersedia pada jalur debug Tauri; paket release diaudit agar fixture tidak ikut.
+
+**Dependensi:** alert Dependabot untuk paket npm (alat pengembangan) dan crate `cookie` sudah ditutup dengan versi yang ditambal; `npm audit` melaporkan 0 kerentanan saat pembaruan ini dibuat (Desember 2026).
 
 **Catatan dependensi Linux:** Tauri/GTK saat ini membawa `glib 0.18.5` secara transitif (RUSTSEC-2024-0429). Kode PassSa tidak memanggil API `VariantStrIter` yang ditandai unsound; alert Dependabot berstatus dismissed `not_used`, **bukan** berarti versi dependensinya sudah ditambal. Rincian dan alasan kompatibilitas ada di [batas yang diketahui](KNOWN-LIMITS.md).
 
