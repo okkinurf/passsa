@@ -34,32 +34,32 @@ PassSa menyimpan **credential, secure note, dan kode authenticator TOTP** dalam 
 
 ## Unduhan
 
-Versi terbaru saat ini adalah [v0.2.1 — Tauri v2 Development Preview](https://github.com/okkinurf/passsa/releases/tag/v0.2.1). Tautan berikut menuju aset release tersebut:
+Versi terbaru saat ini adalah [v0.3.0 — Tauri v2 Development Preview](https://github.com/okkinurf/passsa/releases/tag/v0.3.0). Tautan berikut menuju aset release tersebut:
 
 Rilis ini memperkuat pipeline publikasi dan signing, menangani temuan CodeQL terkait logging, validasi URL/CSP, serta escaping Markdown, dan menambahkan validasi aset/checksum sebelum installer diterbitkan. Lihat [changelog](CHANGELOG.md) untuk rincian.
 
 | Platform | Paket saat ini | Catatan |
 | --- | --- | --- |
-| Windows x64 | [Installer NSIS (`.exe`)](https://github.com/okkinurf/passsa/releases/download/v0.2.1/PassSa_0.2.1_x64-setup.exe) | Ditandatangani sertifikat self-signed; Windows dapat menampilkan peringatan SmartScreen. |
-| macOS Apple Silicon (ARM64) | [Disk image (`.dmg`)](https://github.com/okkinurf/passsa/releases/download/v0.2.1/PassSa_0.2.1_aarch64.dmg) | Belum ditandatangani/notarized; paket Intel belum tersedia. |
-| Linux x64 | [AppImage](https://github.com/okkinurf/passsa/releases/download/v0.2.1/PassSa_0.2.1_amd64.AppImage) · [Debian/Ubuntu (`.deb`)](https://github.com/okkinurf/passsa/releases/download/v0.2.1/PassSa_0.2.1_amd64.deb) | Memerlukan Secret Service aktif untuk penyimpanan kunci OS. |
-| Semua paket | [SHA256SUMS.txt](https://github.com/okkinurf/passsa/releases/download/v0.2.1/SHA256SUMS.txt) | Bandingkan hash installer dengan baris berlabel nama file yang sama. |
+| Windows x64 | [Installer NSIS (`.exe`)](https://github.com/okkinurf/passsa/releases/download/v0.3.0/PassSa_0.3.0_x64-setup.exe) | Ditandatangani sertifikat self-signed; Windows dapat menampilkan peringatan SmartScreen. |
+| macOS Apple Silicon (ARM64) | [Disk image (`.dmg`)](https://github.com/okkinurf/passsa/releases/download/v0.3.0/PassSa_0.3.0_aarch64.dmg) | Belum ditandatangani/notarized; paket Intel belum tersedia. |
+| Linux x64 | [AppImage](https://github.com/okkinurf/passsa/releases/download/v0.3.0/PassSa_0.3.0_amd64.AppImage) · [Debian/Ubuntu (`.deb`)](https://github.com/okkinurf/passsa/releases/download/v0.3.0/PassSa_0.3.0_amd64.deb) | Memerlukan Secret Service aktif untuk penyimpanan kunci OS. |
+| Semua paket | [SHA256SUMS.txt](https://github.com/okkinurf/passsa/releases/download/v0.3.0/SHA256SUMS.txt) | Bandingkan hash installer dengan baris berlabel nama file yang sama. |
 
 Untuk memeriksa checksum, unduh file `SHA256SUMS.txt` bersama installer yang dipilih, jalankan perintah sesuai OS, lalu cocokkan hasil hash dengan baris nama file yang sama:
 
 ```powershell
-(Get-FileHash .\PassSa_0.2.1_x64-setup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+(Get-FileHash .\PassSa_0.3.0_x64-setup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
 ```
 
 ```bash
 # macOS
-shasum -a 256 PassSa_0.2.1_aarch64.dmg
+shasum -a 256 PassSa_0.3.0_aarch64.dmg
 
 # Linux
-sha256sum PassSa_0.2.1_amd64.AppImage
+sha256sum PassSa_0.3.0_amd64.AppImage
 ```
 
-Di Linux, jadikan AppImage dapat dijalankan bila diperlukan dengan `chmod +x PassSa_0.2.1_amd64.AppImage`. Tanda tangan self-signed membantu memeriksa integritas file dengan sertifikat yang benar, tetapi **bukan** verifikasi publisher oleh CA publik. Jangan mengabaikan peringatan sistem operasi tanpa memeriksa sumber dan checksum.
+Di Linux, jadikan AppImage dapat dijalankan bila diperlukan dengan `chmod +x PassSa_0.3.0_amd64.AppImage`. Tanda tangan self-signed membantu memeriksa integritas file dengan sertifikat yang benar, tetapi **bukan** verifikasi publisher oleh CA publik. Jangan mengabaikan peringatan sistem operasi tanpa memeriksa sumber dan checksum.
 
 ## Keamanan
 
