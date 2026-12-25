@@ -83,6 +83,27 @@ test('Tauri bridge memakai kontrol native window dan tidak mengekspos secret dar
   assert.equal(JSON.stringify(calls[1][1]), JSON.stringify({ channel: 'vault:copy-entry', args: ['entry-1', 'password'] }));
 });
 
+test('Tauri bridge menyalin kunci setup 2FA melalui backend', async () => {
+  const calls = [];
+  const bridge = load({
+    __TAURI__: { core: { invoke: async (...args) => { calls.push(args); return { ok: true }; } } },
+  });
+  assert.deepEqual(await bridge.copyTwoFactorSetupKey('challenge-1'), { ok: true });
+  assert.equal(JSON.stringify(calls), JSON.stringify([['backend_request', { channel: 'auth:2fa-copy-setup-key', args: [{ challengeId: 'challenge-1' }] }]]));
+});
+
+test('penolakan teks dari Tauri tiba di renderer sebagai error.message', async () => {
+  const bridge = load({
+    __TAURI__: { core: { invoke: async () => { throw 'Kategori dengan nama tersebut sudah ada.'; } } },
+  });
+  await assert.rejects(bridge.session(), (error) => error.message === 'Kategori dengan nama tersebut sudah ada.');
+  await assert.rejects(bridge.appInfo(), (error) => error.message === 'Kategori dengan nama tersebut sudah ada.');
+
+  const window = { __TAURI__: { core: { invoke: () => { throw 'Credential tidak ditemukan.'; } } } };
+  vm.runInNewContext(quickSource, { window, console });
+  await assert.rejects(window.passsaQuick.openItem('x'), (error) => error.message === 'Credential tidak ditemukan.');
+});
+
 test('perubahan tema meneruskan palet ke backend dan state Quick Access Tauri', async () => {
   const calls = [];
   const bridge = load({

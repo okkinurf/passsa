@@ -1,6 +1,14 @@
 (() => {
   const tauri = window.__TAURI__;
-  const invoke = tauri?.core?.invoke || tauri?.invoke;
+  const rawInvoke = tauri?.core?.invoke || tauri?.invoke;
+  // Tauri menolak dengan teks biasa; renderer membaca error.message seperti pada Electron.
+  const toError = (reason) => {
+    if (reason && typeof reason === 'object' && typeof reason.message === 'string') return reason;
+    return new Error(typeof reason === 'string' ? reason : '');
+  };
+  const invoke = typeof rawInvoke === 'function'
+    ? (...args) => Promise.resolve().then(() => rawInvoke(...args)).catch((reason) => { throw toError(reason); })
+    : undefined;
   if (typeof invoke !== 'function') return;
 
   const backend = (channel, ...args) => invoke('backend_request', { channel, args });

@@ -7,6 +7,9 @@ Perubahan release terbaru dirangkum di sini. Riwayat versi sebelumnya tersedia d
 ### Diperbaiki
 
 - PassSa versi Tauri tidak lagi terbuka dua kali; membuka ulang aplikasi menampilkan jendela yang sudah ada.
+- Tombol salin kunci setup 2FA kembali berfungsi pada versi Tauri.
+- Pesan kesalahan dari backend (misalnya nama kategori ganda atau endpoint S3 tidak valid) kini tampil apa adanya pada versi Tauri, bukan pesan umum.
+- Membuka credential dari Quick Access tidak lagi gagal; jendela utama ditampilkan dan Quick Access ditutup. Galat tersembunyi saat mengganti tema ikut hilang.
 - Vault menolak simpanan yang akan menimpa perubahan dari proses PassSa lain, sehingga item tidak hilang diam-diam.
 
 ## [0.2.1] - 2026-10-04
