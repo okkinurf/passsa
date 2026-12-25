@@ -247,7 +247,8 @@ fn spawn_backend(app: &AppHandle) -> Result<BackendRuntime, String> {
         return Err("Runtime Node PassSa belum disiapkan. Jalankan npm run tauri:prepare lalu build kembali.".into());
     }
 
-    let mut child = Command::new(&node_path)
+    let mut command = Command::new(&node_path);
+    command
         // Resolve the entrypoint from the runtime working directory. On some
         // Windows Node distributions, an absolute drive-letter script argument
         // is parsed as `C:` after process creation.
@@ -256,7 +257,15 @@ fn spawn_backend(app: &AppHandle) -> Result<BackendRuntime, String> {
         .current_dir(&runtime_dir)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
-        .stderr(Stdio::inherit())
+        .stderr(Stdio::inherit());
+    #[cfg(windows)]
+    {
+        // The app has no console, so Windows would open a terminal window
+        // for the Node backend. CREATE_NO_WINDOW keeps it hidden.
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x0800_0000);
+    }
+    let mut child = command
         .spawn()
         .map_err(|error| format!("Backend PassSa gagal dijalankan: {error}"))?;
     let child_input = child
@@ -781,6 +790,14 @@ pub fn run() {
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             None,
         ))
+        .on_window_event(|window, event| {
+            // Quick Access stays alive as a hidden window, so the app would
+            // keep running unseen after the main window is closed, and the
+            // single-instance guard would then block every new launch.
+            if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
+                window.app_handle().exit(0);
+            }
+        })
         .setup(|app| {
             let runtime = spawn_backend(&app.handle()).map_err(std::io::Error::other)?;
             let quick_access_enabled = runtime.quick_access_enabled;

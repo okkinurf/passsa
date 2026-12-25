@@ -4,6 +4,13 @@ Perubahan release terbaru dirangkum di sini. Riwayat versi sebelumnya tersedia d
 
 ## [Belum dirilis]
 
+## [0.3.1] - 2026-12-25
+
+### Diperbaiki
+
+- Windows: jendela terminal kosong tidak lagi ikut terbuka saat PassSa dijalankan.
+- Menutup jendela utama kini benar-benar mengakhiri PassSa, sehingga aplikasi dapat dibuka kembali tanpa harus dihentikan lewat Task Manager.
+
 ## [0.3.0] - 2026-12-25
 
 ### Diubah
