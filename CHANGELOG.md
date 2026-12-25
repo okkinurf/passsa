@@ -4,6 +4,13 @@ Perubahan release terbaru dirangkum di sini. Riwayat versi sebelumnya tersedia d
 
 ## [Belum dirilis]
 
+### Diubah
+
+- Tampilan disegarkan: daftar item berupa baris rata dengan garis tipis, ikon aksi redup sampai baris disorot, bintang favorit berwarna emas, dan isi vault tampil sebagai satu panel.
+- Sidebar lebih ringkas: "Credential" menjadi tombol utama dan tombol buat lainnya berdampingan, sehingga navigasi tidak terpotong pada jendela pendek.
+- Tema gelap memakai abu gelap yang lembut, latar dialog netral, dan bagian Pengaturan tampil sebagai kartu. Quick Access mengikuti gaya yang sama.
+- Form masuk disederhanakan: logo, tab Masuk/Daftar, dua kolom isian berbentuk kotak, dan satu tombol. Penanda tab aktif yang sebelumnya hanya garis tipis diperbaiki.
+
 ### Diperbaiki
 
 - PassSa versi Tauri tidak lagi terbuka dua kali; membuka ulang aplikasi menampilkan jendela yang sudah ada.
