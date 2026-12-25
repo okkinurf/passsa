@@ -6,7 +6,7 @@
 
 **Password manager desktop local-first.** Rahasia tetap di vault lokal terenkripsi; sinkronisasi cloud bersifat opsional.
 
-[Unduhan](#unduhan) · [Fitur](#fitur) · [Keamanan](#keamanan) · [Build dari source](#build-dari-source)
+[Unduhan](#unduhan) · [Tampilan](#tampilan) · [Fitur](#fitur) · [Keamanan](#keamanan) · [Build dari source](#build-dari-source)
 
 ![Tauri v2](https://img.shields.io/badge/Tauri-v2-24C8DB?logo=tauri&logoColor=white)
 ![Windows, macOS, Linux](https://img.shields.io/badge/desktop-Windows%20%7C%20macOS%20%7C%20Linux-3569a8)
@@ -20,6 +20,14 @@ PassSa menyimpan **credential, secure note, dan kode authenticator TOTP** dalam 
 
 > [!WARNING]
 > PassSa masih **development preview**, belum diaudit keamanan secara independen, dan belum ditujukan untuk menyimpan credential kritis. Buat backup terenkripsi sebelum menguji.
+
+## Tampilan
+
+| Masuk | Daftar item |
+| :---: | :---: |
+| <img src="docs/screenshots/masuk.png" alt="Form masuk PassSa" width="300" /> | <img src="docs/screenshots/daftar-item.png" alt="Daftar item di vault PassSa" width="520" /> |
+
+Tangkapan layar dari PassSa v0.3 di Windows dengan data contoh.
 
 ## Fitur
 
@@ -36,7 +44,7 @@ PassSa menyimpan **credential, secure note, dan kode authenticator TOTP** dalam 
 
 Versi terbaru saat ini adalah [v0.3.1 — Tauri v2 Development Preview](https://github.com/okkinurf/passsa/releases/tag/v0.3.1). Tautan berikut menuju aset release tersebut:
 
-Rilis ini memperkuat pipeline publikasi dan signing, menangani temuan CodeQL terkait logging, validasi URL/CSP, serta escaping Markdown, dan menambahkan validasi aset/checksum sebelum installer diterbitkan. Lihat [changelog](CHANGELOG.md) untuk rincian.
+Seri 0.3 membawa tampilan yang disegarkan dan form masuk yang lebih sederhana, memperbaiki tombol salin kunci setup 2FA, pesan kesalahan, dan Quick Access, serta memastikan PassSa hanya berjalan satu kali. Versi 0.3.1 memperbaiki dua masalah di Windows: jendela terminal kosong yang ikut terbuka, dan aplikasi yang tidak dapat dibuka kembali setelah jendelanya ditutup. Pengguna v0.3.0 di Windows disarankan memperbarui. Lihat [changelog](CHANGELOG.md) untuk rincian.
 
 | Platform | Paket saat ini | Catatan |
 | --- | --- | --- |
