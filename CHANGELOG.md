@@ -2,6 +2,13 @@
 
 Perubahan release terbaru dirangkum di sini. Riwayat versi sebelumnya tersedia di [GitHub Releases](https://github.com/okkinurf/passsa/releases).
 
+## [Belum dirilis]
+
+### Diperbaiki
+
+- PassSa versi Tauri tidak lagi terbuka dua kali; membuka ulang aplikasi menampilkan jendela yang sudah ada.
+- Vault menolak simpanan yang akan menimpa perubahan dari proses PassSa lain, sehingga item tidak hilang diam-diam.
+
 ## [0.2.1] - 2026-10-04
 
 ### Keamanan
