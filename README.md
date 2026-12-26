@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="src/assets/passsa-logo-cropped.png" alt="Logo PassSa" width="130" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/passsa-logo-dark.png" />
+  <img src="src/assets/passsa-logo-cropped.png" alt="Logo PassSa" width="130" />
+</picture>
 
 # PassSa
 
@@ -14,7 +17,12 @@ Terenkripsi, tanpa akun cloud, untuk Windows, macOS, dan Linux.
 
 [Unduh](#unduh) · [Mulai memakai](#mulai-memakai) · [Fitur](#fitur) · [Keamanan](#keamanan) · [Untuk pengembang](#untuk-pengembang)
 
-<img src="docs/screenshots/daftar-item.png" alt="Daftar item di vault PassSa" width="760" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/daftar-item-gelap.png" />
+  <img src="docs/screenshots/daftar-item.png" alt="Daftar item di vault PassSa" width="760" />
+</picture>
+
+<sub>Semua akun pada gambar adalah data contoh.</sub>
 
 </div>
 
@@ -62,7 +70,10 @@ Tanda tangan self-signed **bukan** verifikasi penerbit oleh lembaga sertifikat p
 3. **Tambahkan item** pertama: login, secure note, atau kode authenticator.
 4. **Buat backup** `.passsa` dari Pengaturan dan simpan di tempat terpisah.
 
-<img src="docs/screenshots/masuk.png" alt="Form masuk PassSa" width="300" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/masuk-gelap.png" />
+  <img src="docs/screenshots/masuk.png" alt="Form masuk PassSa" width="300" />
+</picture>
 
 ## Fitur
 
