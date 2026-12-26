@@ -1,80 +1,45 @@
 <div align="center">
 
-<img src="src/assets/passsa-logo-cropped.png" alt="Logo PassSa" width="150" />
+<img src="src/assets/passsa-logo-cropped.png" alt="Logo PassSa" width="130" />
 
 # PassSa
 
-**Password manager desktop local-first.** Rahasia tetap di vault lokal terenkripsi; sinkronisasi cloud bersifat opsional.
+**Pengelola password desktop yang menyimpan data di komputer Anda sendiri.**
 
-[Unduhan](#unduhan) · [Status](#status-saat-ini) · [Tampilan](#tampilan) · [Fitur](#fitur) · [Keamanan](#keamanan) · [Build dari source](#build-dari-source)
+Terenkripsi, tanpa akun cloud, untuk Windows, macOS, dan Linux.
 
+![Versi](https://img.shields.io/github/v/release/okkinurf/passsa?include_prereleases&label=rilis)
 ![Tauri v2](https://img.shields.io/badge/Tauri-v2-24C8DB?logo=tauri&logoColor=white)
 ![Windows, macOS, Linux](https://img.shields.io/badge/desktop-Windows%20%7C%20macOS%20%7C%20Linux-3569a8)
-![Versi](https://img.shields.io/github/v/release/okkinurf/passsa?include_prereleases&label=rilis)
+
+[Unduh](#unduh) · [Mulai memakai](#mulai-memakai) · [Fitur](#fitur) · [Keamanan](#keamanan) · [Untuk pengembang](#untuk-pengembang)
+
+<img src="docs/screenshots/daftar-item.png" alt="Daftar item di vault PassSa" width="760" />
 
 </div>
 
----
-
-PassSa menyimpan **credential, secure note, dan kode authenticator TOTP** dalam vault lokal yang terenkripsi. Akun cloud tidak diperlukan untuk memakai vault. Bila diaktifkan, PassSa menyinkronkan snapshot terenkripsi ke Google Drive atau Amazon S3/S3-compatible.
-
 > [!WARNING]
-> PassSa masih **development preview**, belum diaudit keamanan secara independen, dan belum ditujukan untuk menyimpan credential kritis. Buat backup terenkripsi sebelum menguji.
+> PassSa masih **development preview** dan belum diaudit keamanan oleh pihak independen. Jangan jadikan satu-satunya tempat menyimpan password penting, dan buat backup terenkripsi sebelum mencoba.
 
-## Status saat ini
+## Unduh
 
-Versi terbaru adalah **0.3.1** (development preview), berjalan di atas Tauri v2.
+Versi terbaru: **[0.3.1](https://github.com/okkinurf/passsa/releases/tag/v0.3.1)** · [Apa yang berubah](CHANGELOG.md)
 
-| Bagian | Keadaan |
-| --- | --- |
-| Windows x64 | Installer 0.3.1 sudah dicoba langsung: pemasangan, buat akun, tambah item, kunci dan masuk kembali, serta buka dan tutup aplikasi berjalan baik. |
-| macOS Apple Silicon, Linux x64 | Paket dibangun dan diuji otomatis di CI; belum dicoba langsung oleh pengembang pada rilis ini. |
-| Vault, secure note, authenticator TOTP, Quick Access, backup, sinkronisasi manual | Tersedia. |
-| Windows Hello, autofill browser, minimize-to-tray | Belum tersedia di versi Tauri. |
-
-Perilaku yang perlu diketahui:
-
-- PassSa hanya berjalan satu kali; membuka ulang menampilkan jendela yang sudah ada.
-- Menutup jendela utama mengakhiri aplikasi. Belum ada ikon tray, sehingga pintasan Quick Access hanya aktif selama PassSa terbuka.
-- Vault terkunci otomatis setelah 5 menit tanpa aktivitas. Penguncian saat layar dikunci atau perangkat sleep belum tersedia di versi Tauri.
-
-Daftar lengkap ada di [batas yang diketahui](KNOWN-LIMITS.md).
-
-## Tampilan
-
-| Masuk | Daftar item |
-| :---: | :---: |
-| <img src="docs/screenshots/masuk.png" alt="Form masuk PassSa" width="300" /> | <img src="docs/screenshots/daftar-item.png" alt="Daftar item di vault PassSa" width="520" /> |
-
-Tangkapan layar dari PassSa v0.3 di Windows dengan data contoh.
-
-## Fitur
-
-- **Vault:** login, secure notes, custom fields, kategori, grup, tags, favorit, riwayat, recycle bin, dan pencarian.
-- **Authenticator:** simpan seed TOTP terenkripsi, lihat kode berjalan, dan salin dengan sekali klik.
-- **Quick Access:** buka pencarian credential dengan `Alt + Shift + P`; pin item dan salin data yang diperlukan.
-- **Metode masuk:** password, password + TOTP, atau buka langsung pada profil perangkat pribadi. Opsi diatur dari Pengaturan. Windows Hello belum tersedia di versi Tauri.
-- **Tema:** mode terang/gelap/sistem, sepuluh palet aksen, dan opacity jendela utama.
-- **Backup dan transfer:** file backup `.passsa` terenkripsi; CSV tersedia dengan peringatan bahwa isinya plaintext.
-- **Sinkronisasi manual:** snapshot vault terenkripsi melalui Google Drive atau Amazon S3/S3-compatible.
-- **Pembaruan:** cek versi GitHub otomatis paling banyak sekali sehari; pemasangan tetap dilakukan oleh pengguna dari halaman release.
-
-## Unduhan
-
-Versi terbaru saat ini adalah [v0.3.1 — Tauri v2 Development Preview](https://github.com/okkinurf/passsa/releases/tag/v0.3.1). Tautan berikut menuju aset release tersebut:
-
-Seri 0.3 membawa tampilan yang disegarkan dan form masuk yang lebih sederhana, memperbaiki tombol salin kunci setup 2FA, pesan kesalahan, dan Quick Access, serta memastikan PassSa hanya berjalan satu kali. Versi 0.3.1 memperbaiki dua masalah di Windows: jendela terminal kosong yang ikut terbuka, dan aplikasi yang tidak dapat dibuka kembali setelah jendelanya ditutup. Pengguna v0.3.0 di Windows disarankan memperbarui. Lihat [changelog](CHANGELOG.md) untuk rincian.
-
-| Platform | Paket saat ini | Catatan |
+| Sistem operasi | Paket | Yang perlu diketahui |
 | --- | --- | --- |
-| Windows x64 | [Installer NSIS (`.exe`)](https://github.com/okkinurf/passsa/releases/download/v0.3.1/PassSa_0.3.1_x64-setup.exe) | Ditandatangani sertifikat self-signed; Windows dapat menampilkan peringatan SmartScreen. |
-| macOS Apple Silicon (ARM64) | [Disk image (`.dmg`)](https://github.com/okkinurf/passsa/releases/download/v0.3.1/PassSa_0.3.1_aarch64.dmg) | Belum ditandatangani/notarized; paket Intel belum tersedia. |
-| Linux x64 | [AppImage](https://github.com/okkinurf/passsa/releases/download/v0.3.1/PassSa_0.3.1_amd64.AppImage) · [Debian/Ubuntu (`.deb`)](https://github.com/okkinurf/passsa/releases/download/v0.3.1/PassSa_0.3.1_amd64.deb) | Memerlukan Secret Service aktif untuk penyimpanan kunci OS. |
-| Semua paket | [SHA256SUMS.txt](https://github.com/okkinurf/passsa/releases/download/v0.3.1/SHA256SUMS.txt) | Bandingkan hash installer dengan baris berlabel nama file yang sama. |
+| Windows x64 | [Installer `.exe`](https://github.com/okkinurf/passsa/releases/download/v0.3.1/PassSa_0.3.1_x64-setup.exe) | Memakai sertifikat self-signed, jadi SmartScreen dapat menampilkan peringatan. |
+| macOS Apple Silicon | [Disk image `.dmg`](https://github.com/okkinurf/passsa/releases/download/v0.3.1/PassSa_0.3.1_aarch64.dmg) | Belum ditandatangani atau dinotarisasi. Mac Intel belum didukung. |
+| Linux x64 | [AppImage](https://github.com/okkinurf/passsa/releases/download/v0.3.1/PassSa_0.3.1_amd64.AppImage) · [`.deb`](https://github.com/okkinurf/passsa/releases/download/v0.3.1/PassSa_0.3.1_amd64.deb) | Memerlukan layanan Secret Service yang aktif. |
 
-Untuk memeriksa checksum, unduh file `SHA256SUMS.txt` bersama installer yang dipilih, jalankan perintah sesuai OS, lalu cocokkan hasil hash dengan baris nama file yang sama:
+Installer Windows 0.3.1 sudah dicoba langsung. Paket macOS dan Linux baru diuji lewat build otomatis.
+
+<details>
+<summary><b>Memeriksa keaslian file unduhan</b></summary>
+
+Unduh juga [SHA256SUMS.txt](https://github.com/okkinurf/passsa/releases/download/v0.3.1/SHA256SUMS.txt), jalankan perintah sesuai sistem operasi, lalu cocokkan hasilnya dengan baris bernama file yang sama.
 
 ```powershell
+# Windows
 (Get-FileHash .\PassSa_0.3.1_x64-setup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
 ```
 
@@ -86,36 +51,60 @@ shasum -a 256 PassSa_0.3.1_aarch64.dmg
 sha256sum PassSa_0.3.1_amd64.AppImage
 ```
 
-Di Linux, jadikan AppImage dapat dijalankan bila diperlukan dengan `chmod +x PassSa_0.3.1_amd64.AppImage`. Tanda tangan self-signed membantu memeriksa integritas file dengan sertifikat yang benar, tetapi **bukan** verifikasi publisher oleh CA publik. Jangan mengabaikan peringatan sistem operasi tanpa memeriksa sumber dan checksum.
+Tanda tangan self-signed **bukan** verifikasi penerbit oleh lembaga sertifikat publik. Jangan mengabaikan peringatan sistem operasi sebelum memeriksa sumber dan checksum.
+
+</details>
+
+## Mulai memakai
+
+1. **Pasang** paket untuk sistem operasi Anda. Untuk AppImage, jalankan dulu `chmod +x PassSa_0.3.1_amd64.AppImage`.
+2. **Buat akun lokal.** Akun ini hanya ada di komputer Anda, tidak didaftarkan ke server mana pun.
+3. **Tambahkan item** pertama: login, secure note, atau kode authenticator.
+4. **Buat backup** `.passsa` dari Pengaturan dan simpan di tempat terpisah.
+
+<img src="docs/screenshots/masuk.png" alt="Form masuk PassSa" width="300" />
+
+## Fitur
+
+| | |
+| --- | --- |
+| **Vault** | Login, secure note, custom field, kategori, grup, tag, favorit, riwayat, recycle bin, dan pencarian. |
+| **Authenticator** | Menyimpan kunci TOTP terenkripsi, menampilkan kode berjalan, dan menyalinnya dengan sekali klik. |
+| **Quick Access** | Tekan `Alt + Shift + P` untuk mencari dan menyalin credential selama PassSa terbuka. |
+| **Cara masuk** | Password, password + TOTP, atau buka langsung di perangkat pribadi. |
+| **Backup** | Ekspor dan impor file `.passsa` terenkripsi. CSV tersedia, tetapi isinya tidak terenkripsi. |
+| **Sinkronisasi** | Opsional dan manual, melalui Google Drive atau Amazon S3/S3-compatible. |
+| **Tampilan** | Mode terang, gelap, atau ikut sistem, sepuluh warna aksen, dan opasitas jendela. |
+| **Pembaruan** | Memberi tahu bila ada versi baru. Pemasangan tetap Anda lakukan sendiri. |
+
+### Belum tersedia
+
+- Windows Hello, autofill browser, dan minimize-to-tray.
+- Kunci otomatis saat layar dikunci atau perangkat sleep.
+- Sinkronisasi otomatis di latar belakang.
+
+Menutup jendela utama mengakhiri aplikasi. Daftar lengkapnya ada di [batas yang diketahui](KNOWN-LIMITS.md).
 
 ## Keamanan
 
-- Data vault dienkripsi dengan AES-256-GCM; password akun diverifikasi menggunakan hash `scrypt`.
-- Kunci lokal dan token provider disimpan melalui penyimpanan aman OS; pada Linux diperlukan layanan Secret Service.
-- Sinkronisasi mengirim snapshot terenkripsi. Provider dapat tetap melihat metadata objek tertentu.
-- Login langsung menyimpan kemudahan membuka vault pada perangkat tersebut dan **bukan** pengganti autentikasi pada perangkat bersama.
-- Profil Tauri terpisah dari instalasi Electron lama. Data lama tidak dimigrasikan atau dihapus otomatis; pindahkan vault melalui backup `.passsa`.
-- Dataset dummy dan tombol lewati-login developer hanya tersedia pada jalur debug Tauri; paket release diaudit agar fixture tidak ikut.
+- **Enkripsi vault:** AES-256-GCM. Password akun diverifikasi dengan hash `scrypt`.
+- **Kunci perangkat:** disimpan di penyimpanan aman sistem operasi.
+- **Kunci otomatis:** vault terkunci setelah 5 menit tanpa aktivitas.
+- **Clipboard:** nilai yang disalin dibersihkan setelah 30 detik bila belum diganti.
+- **Sinkronisasi:** hanya snapshot terenkripsi yang dikirim. Penyedia cloud tetap dapat melihat sebagian metadata file.
+- **Buka langsung:** mempermudah akses di perangkat tersebut. Jangan aktifkan di komputer yang dipakai bersama.
 
-**Dependensi:** alert Dependabot untuk paket npm (alat pengembangan) dan crate `cookie` sudah ditutup dengan versi yang ditambal; `npm audit` melaporkan 0 kerentanan saat pembaruan ini dibuat (Desember 2026).
+Pengguna versi Electron lama: data tidak dipindahkan atau dihapus otomatis. Pindahkan vault melalui backup `.passsa`.
 
-**Catatan dependensi Linux:** Tauri/GTK saat ini membawa `glib 0.18.5` secara transitif (RUSTSEC-2024-0429). Kode PassSa tidak memanggil API `VariantStrIter` yang ditandai unsound; alert Dependabot berstatus dismissed `not_used`, **bukan** berarti versi dependensinya sudah ditambal. Rincian dan alasan kompatibilitas ada di [batas yang diketahui](KNOWN-LIMITS.md).
+Paket Linux membawa `glib 0.18.5` yang terkena RUSTSEC-2024-0429. PassSa tidak memanggil bagian yang bermasalah, tetapi dependensinya **belum** ditambal; [rinciannya di sini](KNOWN-LIMITS.md#data-dan-keamanan).
 
-Lihat [Security policy](SECURITY.md), [fitur keamanan dan privasi](docs/SECURITY_FEATURES.md), serta [batas yang diketahui](KNOWN-LIMITS.md). Jangan melaporkan kerentanan lewat issue publik.
+Menemukan kerentanan? Laporkan secara privat sesuai [kebijakan keamanan](SECURITY.md), jangan lewat issue publik.
 
-## Pengembangan
+## Untuk pengembang
 
-PassSa dikembangkan dengan bantuan **GPT-6 Luna (OpenAI)**. Model digunakan sebagai asisten selama proses pembuatan aplikasi; perubahan tetap diperiksa melalui test otomatis dan build CI lintas platform.
+PassSa memakai Tauri v2 (Rust) sebagai aplikasi desktop, dengan backend Node.js dan antarmuka HTML/CSS/JavaScript.
 
-## Build dari source
-
-### Prasyarat
-
-- Node.js 22.12 atau lebih baru dan npm (dibutuhkan oleh tool audit paket release).
-- Rust stable serta prasyarat native [Tauri v2](https://v2.tauri.app/start/prerequisites/).
-- Windows: WebView2 Runtime dan toolchain MSVC.
-- macOS: Xcode Command Line Tools.
-- Linux: GTK3, WebKitGTK 4.1, AppIndicator, libsecret, dan Secret Service.
+**Prasyarat:** Node.js 22.12 atau lebih baru, Rust stable, dan [prasyarat Tauri v2](https://v2.tauri.app/start/prerequisites/) untuk sistem operasi Anda. Linux juga memerlukan libsecret dan Secret Service.
 
 ```bash
 git clone https://github.com/okkinurf/passsa.git
@@ -124,35 +113,30 @@ npm ci
 npm run tauri:dev
 ```
 
-Debug Tauri menyediakan opsi **Lewati login developer** dengan profil pengembangan terpisah. Build release tidak menyertakan bypass atau vault dummy.
+| Perintah | Kegunaan |
+| --- | --- |
+| `npm run tauri:dev` | Menjalankan aplikasi dalam mode pengembangan. |
+| `npm test` | Menjalankan unit test. |
+| `npm run qa:full` | Menjalankan seluruh pemeriksaan sebelum mengirim perubahan. |
+| `npm run tauri:build` | Membuat installer di `src-tauri/target/release/bundle/`. |
 
-```bash
-npm run qa:full
-npm run tauri:build
-```
+`npm start` masih menjalankan runtime Electron lama, bukan aplikasi terbaru.
 
-Paket berada di `src-tauri/target/release/bundle/`. Build lokal menghasilkan paket untuk host; build lintas platform diperiksa di GitHub Actions. CI menyimpan artifact sementara, sedangkan publikasi ke GitHub Release dilakukan melalui workflow release terpisah.
+### Dokumentasi
 
-`npm start` dan `npm run dev:skip-login` masih menjalankan **runtime Electron kompatibilitas lama**, bukan desktop terbaru. Untuk Tauri gunakan `npm run tauri:dev`.
+- **Kode:** [arsitektur](docs/ARCHITECTURE.md) · [migrasi Tauri v2](docs/TAURI_V2_MIGRATION.md) · [fitur keamanan](docs/SECURITY_FEATURES.md)
+- **Sinkronisasi:** [Google Drive](docs/GOOGLE_OAUTH_SETUP.md) · [Amazon S3](docs/S3_SYNC_SETUP.md)
+- **Rilis:** [proses rilis dan penandatanganan](docs/RELEASING.md) · [changelog](CHANGELOG.md)
+- **Runtime lama:** [autofill browser](docs/AUTOFILL_SETUP.md)
 
-## Dokumentasi dan kontribusi
+### Kontribusi
 
-- [Arsitektur](docs/ARCHITECTURE.md) · [Migrasi Tauri v2](docs/TAURI_V2_MIGRATION.md)
-- [Proses release dan konfigurasi signing](docs/RELEASING.md)
-- [Google Drive OAuth](docs/GOOGLE_OAUTH_SETUP.md) · [Amazon S3](docs/S3_SYNC_SETUP.md)
-- [Autofill runtime lama](docs/AUTOFILL_SETUP.md) · [Security features](docs/SECURITY_FEATURES.md)
-- [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md)
+[Laporan bug](https://github.com/okkinurf/passsa/issues) dan pull request dipersilakan. Baca [panduan kontribusi](CONTRIBUTING.md) dan [kode etik](CODE_OF_CONDUCT.md) dulu, dan jangan pernah menyertakan vault, token, atau password.
 
-Kontribusi dan laporan bug dipersilakan. Baca panduan kontribusi terlebih dahulu; kirim detail reproduksi tanpa menyertakan vault, token, password, atau credential.
+### Pengembangan
+
+PassSa dikembangkan dengan bantuan **GPT-6 Luna (OpenAI)**. Model digunakan sebagai asisten selama proses pembuatan aplikasi; perubahan tetap diperiksa melalui test otomatis dan build CI lintas platform.
 
 ## Lisensi
 
 Repository ini belum memiliki file lisensi. Hak penggunaan ulang, modifikasi, dan distribusi kode belum dinyatakan melalui lisensi open-source.
-
-<div align="center">
-
----
-
-[Source PassSa](https://github.com/okkinurf/passsa) · [Releases](https://github.com/okkinurf/passsa/releases) · [Laporkan isu](https://github.com/okkinurf/passsa/issues)
-
-</div>
