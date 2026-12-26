@@ -12,7 +12,7 @@ npm run tauri:build
 
 Gunakan `npm run qa:tauri` untuk validasi config, pemeriksaan toolchain, audit staging terhadap fixture/credential, dan smoke test auth + operasi vault.
 
-Output bundler native saat ini: Windows NSIS `.exe`, Linux AppImage dan `.deb`, macOS Apple Silicon DMG. Workflow `.github/workflows/tauri-desktop-build.yml` menjalankan tes dan bundling pada runner masing-masing OS. Jika konfigurasi sertifikat Windows tersedia, installer Windows ditandatangani self-signed; macOS belum signed/notarized. Artifact CI berumur 14 hari bukan release. Workflow terpisah `.github/workflows/publish-tauri-release-assets.yml` dapat mengunggah artifact dari run `main` yang sukses ke prerelease setelah tag diverifikasi.
+Output bundler native saat ini: Windows NSIS `.exe`, Linux AppImage dan `.deb`, macOS Apple Silicon DMG. Workflow `.github/workflows/tauri-desktop-build.yml` menjalankan tes dan bundling pada runner masing-masing OS. Jika konfigurasi sertifikat Windows tersedia, installer Windows ditandatangani self-signed; macOS belum signed/notarized. Artifact CI berumur 14 hari bukan release. Workflow terpisah `.github/workflows/publish-tauri-release.yml` berjalan otomatis saat prerelease diterbitkan dan mengunggah artifact dari run `main` yang sukses setelah tag diverifikasi.
 
 Prasyarat Linux meliputi GTK3/WebKitGTK 4.1, AppIndicator, dan libsecret. Runtime perlu Secret Service sesi desktop agar kunci dapat disimpan aman. macOS memerlukan Xcode Command Line Tools. Windows membutuhkan WebView2 Runtime.
 
