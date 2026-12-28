@@ -40,7 +40,6 @@
 
   window.passsaQuick = {
     list: () => backend('quick-access:list'),
-    totpCodes: (ids) => backend('quick-access:totp-codes', ids),
     clearRecent: () => backend('quick-access:clear-recent'),
     copy: (id, field) => backend('quick-access:copy', { id, field }),
     getNote: (id) => backend('quick-access:get-note', id),

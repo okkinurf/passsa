@@ -1952,6 +1952,13 @@ html[data-theme="dark"] .authenticator-detail-actions .primary-button.copy-succe
 .credential-detail-copy-button:focus-visible { outline: 2px solid #315dbb; outline-offset: 2px; }
 .credential-detail-copy-button:disabled { cursor: not-allowed; opacity: .42; }
 .credential-detail-copy-button.copy-success { color: #087c5c; background: #ddf6ec; }
+.credential-detail-totp-value { flex: 1; min-width: 0; }
+.credential-detail-totp-value strong { display: block; color: #46516a; font-family: Consolas, monospace; font-size: 17px; font-weight: 800; letter-spacing: .1em; line-height: 1.2; }
+.credential-detail-totp-value small { display: block; margin-top: 2px; overflow: hidden; color: #8a93a4; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.credential-detail-totp-timer { min-width: 42px; padding: 4px 7px; border: 1px solid #ecd8df; border-radius: 999px; color: #8e1642; font-size: 10px; font-weight: 750; font-variant-numeric: tabular-nums; text-align: center; }
+html[data-palette] .credential-detail-totp-timer { border-color: color-mix(in srgb, var(--palette-accent) 35%, transparent); color: var(--palette-accent); }
+html[data-theme="dark"] .credential-detail-totp-value strong { color: #d3dbe5; }
+html[data-theme="dark"] .credential-detail-totp-value small { color: #9ca8b6; }
 .credential-detail-meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
 .credential-detail-meta-grid strong { display: block; margin-top: 4px; overflow-wrap: anywhere; color: #46516a; font-size: 11px; line-height: 1.35; }
 .credential-detail-notes { margin: 12px 0 0; padding: 10px 11px; border-left: 3px solid #c27b91; border-radius: 0 8px 8px 0; background: #fcf3f6; color: #667085; font-size: 11px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }

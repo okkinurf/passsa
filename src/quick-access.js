@@ -91,16 +91,12 @@ function matches(entry, query) {
     .some((value) => String(value || '').toLowerCase().includes(query));
 }
 
-function formatTotpCode(value) {
-  const code = String(value || '').replace(/\s/g, '');
-  if (!code) return '••• •••';
-  const midpoint = Math.ceil(code.length / 2);
-  return `${code.slice(0, midpoint)} ${code.slice(midpoint)}`;
-}
+// The code itself never reaches this window; copying works without showing it.
+const MASKED_TOTP_CODE = '*** ***';
 
-function totpRemainingLabel(value) {
-  const remaining = Number(value);
-  return Number.isFinite(remaining) && remaining > 0 ? `${Math.max(0, Math.floor(remaining))}s` : '—';
+function totpRemainingLabel(period) {
+  const seconds = Number(period) || 30;
+  return `${seconds - (Math.floor(Date.now() / 1000) % seconds)}s`;
 }
 
 function entryMarkup(entry) {
@@ -121,8 +117,8 @@ function entryMarkup(entry) {
     ${isNote ? '<span class="quick-entry-recent">Catatan</span>' : isAuthenticator ? `<div class="quick-entry-actions quick-totp-actions" aria-label="Aksi ${title}">
       <div class="quick-totp-panel">
         <span class="quick-totp-label">KODE 2FA</span>
-        <strong class="quick-totp-code" data-quick-totp-code aria-label="Kode 2FA ${title}">${formatTotpCode(entry.totpCode)}</strong>
-        <small class="quick-totp-timer" data-quick-totp-timer>${totpRemainingLabel(entry.totpRemaining)}</small>
+        <strong class="quick-totp-code" data-quick-totp-code role="img" aria-label="Kode 2FA ${title} disembunyikan">${MASKED_TOTP_CODE}</strong>
+        <small class="quick-totp-timer" data-quick-totp-timer="${Number(entry.totp?.period) || 30}">${totpRemainingLabel(entry.totp?.period)}</small>
       </div>
       <button class="quick-action quick-totp-copy" type="button" data-quick-action="copy" data-field="totp" title="Salin kode 2FA" aria-label="Salin kode 2FA ${title}"><i class="fa-solid fa-copy" aria-hidden="true"></i></button>
     </div>` : `<div class="quick-entry-actions" aria-label="Aksi ${title}">
@@ -152,7 +148,6 @@ function render() {
   clearRecentButton.classList.toggle('hidden', Boolean(query) || recent.length === 0);
   renderList(pinnedList, pinned);
   renderList(recentList, recent);
-  refreshTotpCodes();
   const hasVisibleSection = pinned.length > 0 || recent.length > 0;
   emptyState.classList.toggle('hidden', hasVisibleSection);
   emptyTitle.textContent = query ? 'Tidak ada credential ditemukan' : 'Belum ada credential di Quick Access';
@@ -215,33 +210,10 @@ function showCopyFeedback(button, message) {
   refreshTimer = setTimeout(() => { status.textContent = ''; }, 2600);
 }
 
-let totpRefreshInFlight = false;
-
-async function refreshTotpCodes() {
-  if (totpRefreshInFlight || document.visibilityState === 'hidden') return;
-  const ids = entries.filter((entry) => entry.type === 'authenticator').map((entry) => entry.id);
-  if (!ids.length || typeof window.passsaQuick.totpCodes !== 'function') return;
-  totpRefreshInFlight = true;
-  try {
-    const codes = await window.passsaQuick.totpCodes(ids);
-    for (const [id, data] of Object.entries(codes || {})) {
-      const row = [...document.querySelectorAll('.authenticator-entry')]
-        .find((candidate) => candidate.dataset.id === id);
-      if (!row || !data?.code) continue;
-      const codeElement = row.querySelector('[data-quick-totp-code]');
-      const timerElement = row.querySelector('[data-quick-totp-timer]');
-      const formatted = formatTotpCode(data.code);
-      if (codeElement) {
-        codeElement.textContent = formatted;
-        codeElement.setAttribute('aria-label', `Kode 2FA ${data.code}`);
-      }
-      if (timerElement) timerElement.textContent = totpRemainingLabel(data.remaining);
-    }
-  } catch {
-    // Quick Access tetap menampilkan placeholder jika sesi sedang berakhir.
-  } finally {
-    totpRefreshInFlight = false;
-  }
+function refreshTotpTimers() {
+  document.querySelectorAll('[data-quick-totp-timer]').forEach((timer) => {
+    timer.textContent = totpRemainingLabel(timer.dataset.quickTotpTimer);
+  });
 }
 
 async function handleAction(event) {
@@ -357,4 +329,4 @@ function resetSearchAndLoad() {
 window.passsaQuick.onRefresh(resetSearchAndLoad);
 loadEntries();
 searchInput.focus();
-setInterval(refreshTotpCodes, 1000);
+setInterval(refreshTotpTimers, 1000);

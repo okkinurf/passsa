@@ -81,3 +81,27 @@ test('merge import melewati duplikat berdasarkan title, username, dan website', 
   assert.equal(merged.skipped, 1);
   assert.equal(merged.document.items.length, 1);
 });
+
+test('import merge menjaga pasangan credential dan authenticator saat id berubah', () => {
+  const totp = (secret) => ({ issuer: 'Mail', account: 'okki@example.test', secret });
+  const authenticator = (id, title, secret) => ({ id, type: 'authenticator', title, totp: totp(secret) });
+  const login = (id, title, totpItemId) => ({ id, type: 'login', title, password: 'rahasia', totpItemId });
+  const current = { version: 2, categories: [], items: [
+    authenticator('sama', 'Sudah ada', 'JBSWY3DPEHPK3PXP'),
+    login('bentrok', 'Item lain', ''),
+  ] };
+  const imported = { version: 2, categories: [], items: [
+    authenticator('bentrok', 'Baru', 'JBSWY3DPEHPK3PXP'),
+    login('a', 'Login baru', 'bentrok'),
+    authenticator('x', 'Sudah ada', 'JBSWY3DPEHPK3PXP'),
+    login('b', 'Login lama', 'x'),
+    authenticator('y', 'Baru', 'KRSXG5CTMVRXEZLU'),
+    login('c', 'Login beda kunci', 'y'),
+  ] };
+  const { items } = mergeDocuments(current, imported, 'merge').document;
+  const find = (title) => items.find((item) => item.title === title);
+  assert.notEqual(find('Baru').id, 'bentrok');
+  assert.equal(find('Login baru').totpItemId, find('Baru').id);
+  assert.equal(find('Login lama').totpItemId, 'sama');
+  assert.equal(find('Login beda kunci').totpItemId, '');
+});

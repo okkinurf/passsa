@@ -31,32 +31,32 @@ Terenkripsi, tanpa akun cloud, untuk Windows, macOS, dan Linux.
 
 ## Unduh
 
-Versi terbaru: **[0.3.1](https://github.com/okkinurf/passsa/releases/tag/v0.3.1)** · [Apa yang berubah](CHANGELOG.md)
+Versi terbaru: **[0.4.0](https://github.com/okkinurf/passsa/releases/tag/v0.4.0)** · [Apa yang berubah](CHANGELOG.md)
 
 | Sistem operasi | Paket | Yang perlu diketahui |
 | --- | --- | --- |
-| Windows x64 | [Installer `.exe`](https://github.com/okkinurf/passsa/releases/download/v0.3.1/PassSa_0.3.1_x64-setup.exe) | Memakai sertifikat self-signed, jadi SmartScreen dapat menampilkan peringatan. |
-| macOS Apple Silicon | [Disk image `.dmg`](https://github.com/okkinurf/passsa/releases/download/v0.3.1/PassSa_0.3.1_aarch64.dmg) | Belum ditandatangani atau dinotarisasi. Mac Intel belum didukung. |
-| Linux x64 | [AppImage](https://github.com/okkinurf/passsa/releases/download/v0.3.1/PassSa_0.3.1_amd64.AppImage) · [`.deb`](https://github.com/okkinurf/passsa/releases/download/v0.3.1/PassSa_0.3.1_amd64.deb) | Memerlukan layanan Secret Service yang aktif. |
+| Windows x64 | [Installer `.exe`](https://github.com/okkinurf/passsa/releases/download/v0.4.0/PassSa_0.4.0_x64-setup.exe) | Memakai sertifikat self-signed, jadi SmartScreen dapat menampilkan peringatan. |
+| macOS Apple Silicon | [Disk image `.dmg`](https://github.com/okkinurf/passsa/releases/download/v0.4.0/PassSa_0.4.0_aarch64.dmg) | Belum ditandatangani atau dinotarisasi. Mac Intel belum didukung. |
+| Linux x64 | [AppImage](https://github.com/okkinurf/passsa/releases/download/v0.4.0/PassSa_0.4.0_amd64.AppImage) · [`.deb`](https://github.com/okkinurf/passsa/releases/download/v0.4.0/PassSa_0.4.0_amd64.deb) | Memerlukan layanan Secret Service yang aktif. |
 
-Installer Windows 0.3.1 sudah dicoba langsung. Paket macOS dan Linux baru diuji lewat build otomatis.
+Installer Windows dicoba langsung setelah terbit. Paket macOS dan Linux baru diuji lewat build otomatis.
 
 <details>
 <summary><b>Memeriksa keaslian file unduhan</b></summary>
 
-Unduh juga [SHA256SUMS.txt](https://github.com/okkinurf/passsa/releases/download/v0.3.1/SHA256SUMS.txt), jalankan perintah sesuai sistem operasi, lalu cocokkan hasilnya dengan baris bernama file yang sama.
+Unduh juga [SHA256SUMS.txt](https://github.com/okkinurf/passsa/releases/download/v0.4.0/SHA256SUMS.txt), jalankan perintah sesuai sistem operasi, lalu cocokkan hasilnya dengan baris bernama file yang sama.
 
 ```powershell
 # Windows
-(Get-FileHash .\PassSa_0.3.1_x64-setup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+(Get-FileHash .\PassSa_0.4.0_x64-setup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
 ```
 
 ```bash
 # macOS
-shasum -a 256 PassSa_0.3.1_aarch64.dmg
+shasum -a 256 PassSa_0.4.0_aarch64.dmg
 
 # Linux
-sha256sum PassSa_0.3.1_amd64.AppImage
+sha256sum PassSa_0.4.0_amd64.AppImage
 ```
 
 Tanda tangan self-signed **bukan** verifikasi penerbit oleh lembaga sertifikat publik. Jangan mengabaikan peringatan sistem operasi sebelum memeriksa sumber dan checksum.
@@ -65,7 +65,7 @@ Tanda tangan self-signed **bukan** verifikasi penerbit oleh lembaga sertifikat p
 
 ## Mulai memakai
 
-1. **Pasang** paket untuk sistem operasi Anda. Untuk AppImage, jalankan dulu `chmod +x PassSa_0.3.1_amd64.AppImage`.
+1. **Pasang** paket untuk sistem operasi Anda. Untuk AppImage, jalankan dulu `chmod +x PassSa_0.4.0_amd64.AppImage`.
 2. **Buat akun lokal.** Akun ini hanya ada di komputer Anda, tidak didaftarkan ke server mana pun.
 3. **Tambahkan item** pertama: login, secure note, atau kode authenticator.
 4. **Buat backup** `.passsa` dari Pengaturan dan simpan di tempat terpisah.
@@ -81,7 +81,7 @@ Tanda tangan self-signed **bukan** verifikasi penerbit oleh lembaga sertifikat p
 | --- | --- |
 | **Vault** | Login, secure note, custom field, kategori, grup, tag, favorit, riwayat, recycle bin, dan pencarian. |
 | **Password** | Pembuat password acak 20 karakter dan riwayat 10 password terakhir per item. [Selengkapnya](#password) |
-| **Authenticator** | Menyimpan kunci TOTP terenkripsi, menampilkan kode berjalan, dan menyalinnya dengan sekali klik. [Selengkapnya](#kode-2fa) |
+| **Authenticator** | Menyimpan kunci TOTP terenkripsi, menampilkan kode berjalan, menyalinnya dengan sekali klik, dan dapat dipasangkan dengan credential-nya. [Selengkapnya](#kode-2fa) |
 | **Quick Access** | Tekan `Alt + Shift + P` untuk mencari dan menyalin credential selama PassSa terbuka. |
 | **Cara masuk** | Password, password + TOTP, atau buka langsung di perangkat pribadi. [Selengkapnya](#masuk-dengan-2fa) |
 | **Backup** | Ekspor dan impor file `.passsa` terenkripsi. CSV tersedia, tetapi isinya tidak terenkripsi. |
@@ -107,6 +107,8 @@ PassSa dapat membuat kode verifikasi untuk akun Anda di layanan lain, tanpa kone
 - **Tambahkan** dengan kunci setup Base32 atau URI `otpauth://` dari layanan tersebut.
 - **Sesuaikan** bila diminta layanan: 6 atau 8 digit, SHA-1, SHA-256, atau SHA-512, dan periode 15 sampai 120 detik.
 - **Salin** kode dari daftar item, halaman detail, atau Quick Access.
+- **Pasangkan** dengan credential-nya, supaya username, password, dan kode 2FA tersedia di satu halaman detail.
+- **Tersamar:** daftar item dan Quick Access menampilkan kode sebagai `*** ***`. Buka detailnya untuk membaca kode.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/authenticator-gelap.png" />

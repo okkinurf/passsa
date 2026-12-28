@@ -136,6 +136,23 @@ test('authenticator menghasilkan kode TOTP dan mencatat copy sebagai penggunaan'
   assert.equal((await service.list())[0].totp.secret, 'JBSWY3DPEHPK3PXP');
 });
 
+test('credential menyimpan pasangan authenticator sampai dilepas', async () => {
+  const service = createService();
+  const authenticator = await service.add({
+    type: 'authenticator', title: 'Panel 2FA',
+    totp: { issuer: 'Panel', account: 'root', secret: 'JBSWY3DPEHPK3PXP' },
+  });
+  const login = await service.add({ title: 'Panel', password: 'rahasia', totpItemId: authenticator.item.id });
+  assert.equal((await service.getForEditing(login.item.id)).totpItemId, authenticator.item.id);
+  await service.bulkUpdate([login.item.id], { group: 'Kerja' });
+  await service.useSecret(login.item.id, 'password');
+  await service.update({ id: login.item.id, title: 'Panel', password: 'baru' });
+  assert.equal((await service.getForEditing(login.item.id)).totpItemId, authenticator.item.id);
+  await service.update({ id: login.item.id, title: 'Panel', password: 'baru', totpItemId: '' });
+  assert.equal((await service.getForEditing(login.item.id)).totpItemId, '');
+  assert.equal(authenticator.item.totpItemId, '');
+});
+
 test('Quick Access dapat menyematkan credential dan mencatat aksi copy tanpa menyimpan secret di history', async () => {
   const service = createService();
   const added = await service.add({ title: 'Quick', username: 'user', password: 'secret', url: 'https://example.test' });
