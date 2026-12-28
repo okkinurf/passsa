@@ -38,4 +38,4 @@ Fokus dukungan keamanan saat ini adalah release Tauri v2 terbaru. Runtime Electr
 
 ## Batas keamanan yang diketahui
 
-PassSa masih berstatus development preview dan belum diaudit secara independen. Installer Windows memakai sertifikat self-signed; DMG macOS belum ditandatangani atau notarized. Batas platform dan advisory dependency yang diketahui dijelaskan di [KNOWN-LIMITS.md](KNOWN-LIMITS.md).
+PassSa belum diaudit secara independen. Installer Windows memakai sertifikat self-signed; DMG macOS belum ditandatangani atau notarized. Batas platform dan advisory dependency yang diketahui dijelaskan di [KNOWN-LIMITS.md](KNOWN-LIMITS.md).
