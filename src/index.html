@@ -366,6 +366,9 @@
         <div class="item-login-fields">
           <label for="item-url">Alamat Situs</label>
           <input id="item-url" type="text" maxlength="2048" placeholder="https://example.com" />
+          <label for="item-totp-item">Pasangkan dengan Kode 2FA</label>
+          <select id="item-totp-item" aria-describedby="item-totp-item-help"></select>
+          <small id="item-totp-item-help" class="field-help"></small>
         </div>
         <div class="form-grid compact-grid">
           <div>
@@ -565,6 +568,22 @@
               <input id="credential-detail-password" type="password" readonly autocomplete="off" aria-label="Password credential" />
               <button id="toggle-credential-detail-password" class="credential-detail-copy-button" type="button" aria-label="Tampilkan password" title="Tampilkan password"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
               <button id="credential-detail-copy-password" class="credential-detail-copy-button" type="button" aria-label="Salin password" title="Salin password"><i class="fa-solid fa-copy" aria-hidden="true"></i></button>
+            </div>
+          </div>
+          <div class="credential-detail-field">
+            <span>Kode 2FA</span>
+            <div id="credential-detail-totp" class="credential-detail-value-row hidden">
+              <div class="credential-detail-totp-value">
+                <strong id="credential-detail-totp-code" role="img" aria-label="Kode 2FA disembunyikan">*** ***</strong>
+                <small id="credential-detail-totp-name"></small>
+              </div>
+              <small id="credential-detail-totp-timer" class="credential-detail-totp-timer" title="Sisa waktu kode"></small>
+              <button id="toggle-credential-detail-totp" class="credential-detail-copy-button" type="button" aria-label="Tampilkan kode 2FA" title="Tampilkan kode 2FA"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
+              <button id="credential-detail-copy-totp" class="credential-detail-copy-button" type="button" aria-label="Salin kode 2FA" title="Salin kode 2FA"><i class="fa-solid fa-copy" aria-hidden="true"></i></button>
+            </div>
+            <div id="credential-detail-totp-empty" class="credential-detail-value-row">
+              <strong id="credential-detail-totp-empty-text">Belum dipasangkan</strong>
+              <button id="credential-detail-pair-totp" class="secondary-button compact" type="button"><i class="fa-solid fa-link" aria-hidden="true"></i> Pasangkan</button>
             </div>
           </div>
         </div>

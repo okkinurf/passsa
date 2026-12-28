@@ -250,20 +250,31 @@ function normalizeCategory(category = {}) {
 function mergeDocuments(current, imported, mode = 'merge') {
   if (mode === 'replace') return { document: imported, added: imported.items.length, skipped: 0 };
   const items = Array.isArray(current?.items) ? current.items.map(normalizeEntry) : [];
-  const keys = new Set(items.map(itemKey));
+  const itemsByKey = new Map(items.map((item) => [itemKey(item), item]));
   const ids = new Set(items.map((item) => item.id));
+  // Imported items can get another id, so pairs with an authenticator follow it.
+  const mergedIds = new Map();
+  const addedItems = [];
   let added = 0;
   let skipped = 0;
   for (const importedItem of imported.items) {
-    if (keys.has(itemKey(importedItem))) {
+    const existing = itemsByKey.get(itemKey(importedItem));
+    if (existing) {
+      // Same name but another key would show the wrong code, so drop that pair.
+      if (existing.totp?.secret === importedItem.totp?.secret) mergedIds.set(importedItem.id, existing.id);
       skipped += 1;
       continue;
     }
     const item = normalizeEntry({ ...importedItem, id: ids.has(importedItem.id) ? crypto.randomUUID() : importedItem.id });
     items.push(item);
-    keys.add(itemKey(item));
+    addedItems.push(item);
+    mergedIds.set(importedItem.id, item.id);
+    itemsByKey.set(itemKey(item), item);
     ids.add(item.id);
     added += 1;
+  }
+  for (const item of addedItems) {
+    if (item.totpItemId) item.totpItemId = mergedIds.get(item.totpItemId) ?? '';
   }
   const categories = Array.isArray(current?.categories) ? current.categories.map(normalizeCategory) : [];
   const categoryPaths = new Set(categories.map((category) => category.path.toLowerCase()));

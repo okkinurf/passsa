@@ -146,7 +146,6 @@ fn allowed_backend_channel(channel: &str) -> bool {
             | "category:update"
             | "category:delete"
             | "quick-access:list"
-            | "quick-access:totp-codes"
             | "quick-access:clear-recent"
             | "quick-access:toggle-pin"
             | "quick-access:get-note"

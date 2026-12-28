@@ -116,6 +116,10 @@ function normalizeTotpConfig(value, { required = false } = {}) {
   return { secret, issuer, account, ...options };
 }
 
+function normalizeTotpItemId(value) {
+  return typeof value === 'string' && value.length <= 80 ? value.trim() : '';
+}
+
 function normalizeEntry(entry) {
   const type = ENTRY_TYPES.has(entry.type) ? entry.type : 'login';
   const recentUseHistory = Array.isArray(entry.recentUseHistory)
@@ -139,6 +143,8 @@ function normalizeEntry(entry) {
     lastUsedAt: entry.lastUsedAt ?? null,
     recentUseHistory,
     totp: type === 'authenticator' ? normalizeTotpConfig(entry.totp) : null,
+    // A login can point to the authenticator item that makes its 2FA code.
+    totpItemId: type === 'login' ? normalizeTotpItemId(entry.totpItemId) : '',
   };
 }
 
@@ -200,6 +206,9 @@ function buildEntry(input = {}, existing = null) {
     lastUsedAt: normalizedExisting?.lastUsedAt ?? null,
     recentUseHistory: normalizedExisting?.recentUseHistory ?? [],
     totp,
+    totpItemId: type === 'login'
+      ? normalizeTotpItemId(input.totpItemId === undefined ? normalizedExisting?.totpItemId : input.totpItemId)
+      : '',
     deletedAt: normalizedExisting?.deletedAt ?? null,
     history: previousHistory.slice(-MAX_HISTORY),
     noteHistory: previousNoteHistory.slice(-MAX_NOTE_HISTORY),

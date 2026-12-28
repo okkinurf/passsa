@@ -42,6 +42,17 @@ const credentialDetailCopyUrlButton = document.querySelector('#credential-detail
 const credentialDetailCopyUsernameButton = document.querySelector('#credential-detail-copy-username');
 const credentialDetailCopyPasswordButton = document.querySelector('#credential-detail-copy-password');
 const toggleCredentialDetailPasswordButton = document.querySelector('#toggle-credential-detail-password');
+const credentialDetailTotp = document.querySelector('#credential-detail-totp');
+const credentialDetailTotpCode = document.querySelector('#credential-detail-totp-code');
+const credentialDetailTotpName = document.querySelector('#credential-detail-totp-name');
+const credentialDetailTotpTimer = document.querySelector('#credential-detail-totp-timer');
+const credentialDetailTotpEmpty = document.querySelector('#credential-detail-totp-empty');
+const credentialDetailTotpEmptyText = document.querySelector('#credential-detail-totp-empty-text');
+const toggleCredentialDetailTotpButton = document.querySelector('#toggle-credential-detail-totp');
+const credentialDetailCopyTotpButton = document.querySelector('#credential-detail-copy-totp');
+const credentialDetailPairTotpButton = document.querySelector('#credential-detail-pair-totp');
+const itemTotpItem = document.querySelector('#item-totp-item');
+const itemTotpItemHelp = document.querySelector('#item-totp-item-help');
 const credentialDetailCloseSecondaryButton = document.querySelector('#credential-detail-close-secondary');
 const credentialDetailEditButton = document.querySelector('#credential-detail-edit');
 const authenticatorDetailTitle = document.querySelector('#authenticator-detail-title');
@@ -370,7 +381,9 @@ let tagTreeDirty = true;
 let renderItemsFrame = null;
 let virtualItemsFrame = null;
 let renderedVirtualRange = null;
-let totpRefreshInFlight = false;
+let credentialDetailTotpId = '';
+let credentialDetailTotpVisible = false;
+const MASKED_TOTP_CODE = '*** ***';
 
 const VIRTUALIZE_ITEM_THRESHOLD = 300;
 const VIRTUAL_ITEM_HEIGHT = 88;
@@ -1389,35 +1402,17 @@ function tagTone(tag) {
   return ['rose', 'amber', 'teal', 'blue', 'violet'][hash % 5];
 }
 
-async function refreshAuthenticatorCodes() {
-  if (totpRefreshInFlight || vaultView.classList.contains('hidden')) return;
-  const ids = visibleItems
-    .filter((item) => item.type === 'authenticator' && !item.deletedAt)
-    .map((item) => item.id);
-  if (!ids.length || typeof window.passsa.listTotpCodes !== 'function') return;
-  totpRefreshInFlight = true;
-  try {
-    const codes = await window.passsa.listTotpCodes(ids);
-    for (const [id, data] of Object.entries(codes || {})) {
-      const row = [...itemsList.querySelectorAll('.authenticator-item')]
-        .find((candidate) => candidate.dataset.id === id);
-      if (!row || !data?.code) continue;
-      const code = String(data.code);
-      const midpoint = Math.ceil(code.length / 2);
-      const codeElement = row.querySelector('[data-totp-code]');
-      const timerElement = row.querySelector('[data-totp-timer]');
-      if (codeElement) {
-        codeElement.textContent = `${code.slice(0, midpoint)} ${code.slice(midpoint)}`;
-        codeElement.setAttribute('aria-label', `Kode 2FA ${code}`);
-      }
-      if (timerElement) timerElement.textContent = `${Math.max(0, Number(data.remaining) || 0)}s`;
-    }
-  } catch {
-    // The vault can be locked while the list is visible. Keep the last safe UI
-    // state and let the session-lock event take care of clearing the view.
-  } finally {
-    totpRefreshInFlight = false;
-  }
+function totpRemainingLabel(period) {
+  const seconds = Number(period) || 30;
+  return `${seconds - (Math.floor(Date.now() / 1000) % seconds)}s`;
+}
+
+// The countdown only depends on the clock, so the list never asks for codes.
+function refreshTotpTimers() {
+  itemsList.querySelectorAll('[data-totp-timer]').forEach((timer) => {
+    timer.textContent = totpRemainingLabel(timer.dataset.totpTimer);
+  });
+  refreshCredentialDetailTotp();
 }
 
 function renderItems({ preserveScroll = true, virtualScroll = false } = {}) {
@@ -1512,7 +1507,6 @@ function renderItems({ preserveScroll = true, virtualScroll = false } = {}) {
     tagTreeDirty = false;
   }
   filterSidebarNavigation();
-  refreshAuthenticatorCodes();
   if (!virtualScroll) restoreScroll();
 }
 
@@ -1545,7 +1539,7 @@ function renderVaultItem(item, index) {
       <input class="item-select" type="checkbox" data-select-id="${escapeHtml(item.id)}" aria-label="Pilih ${escapeHtml(item.title)}" ${selectedIds.has(item.id) ? 'checked' : ''} />
       <div class="item-main"><strong>${item.favorite ? '★ ' : ''}${typeIcon}${typeIcon ? ' ' : ''}${escapeHtml(item.title)}</strong><small>${escapeHtml(itemSubtitle)}</small>${isAuthenticator ? `<small class="authenticator-account"><i class="fa-solid fa-user" aria-hidden="true"></i>${escapeHtml(accountLabel)}</small>` : ''}</div>
       <div class="item-tags-cell">${(item.tags ?? []).length ? `<div class="item-tags">${item.tags.slice(0, 2).map((tag) => `<button class="tag-chip tone-${tagTone(tag)}" type="button" data-tag-filter="${escapeHtml(tag)}"><span class="tag-dot" aria-hidden="true"></span>#${escapeHtml(tag)}</button>`).join('')}${item.tags.length > 2 ? `<button class="tag-overflow-toggle" type="button" data-tag-overflow="true" aria-expanded="false" aria-label="Lihat ${item.tags.length - 2} tags lainnya">+${item.tags.length - 2}</button><span class="tag-overflow-menu" role="listbox">${item.tags.slice(2).map((tag) => `<button class="tag-chip tone-${tagTone(tag)}" type="button" data-tag-filter="${escapeHtml(tag)}"><span class="tag-dot" aria-hidden="true"></span>#${escapeHtml(tag)}</button>`).join('')}</span>` : ''}</div>` : '<span class="item-muted">—</span>'}</div>
-      <div class="item-login">${isAuthenticator ? `<div class="totp-code-panel"><span class="totp-code-label">KODE 2FA</span><div class="totp-code-wrap"><span class="totp-code" data-totp-code aria-label="Kode 2FA ${escapeHtml(item.title)}">••• •••</span><small class="totp-timer" data-totp-timer>—</small></div><small class="item-usage">Dipakai ${item.usageCount ?? 0} kali</small></div>` : `<span>${escapeHtml(accountLabel)}</span><small class="item-usage">${isNote ? 'Terenkripsi di vault' : `Dipakai ${item.usageCount ?? 0} kali`}</small>`}</div>
+      <div class="item-login">${isAuthenticator ? `<div class="totp-code-panel"><span class="totp-code-label">KODE 2FA</span><div class="totp-code-wrap"><span class="totp-code" data-totp-code role="img" aria-label="Kode 2FA ${escapeHtml(item.title)} disembunyikan">${MASKED_TOTP_CODE}</span>${item.deletedAt ? '' : `<small class="totp-timer" data-totp-timer="${Number(item.totp?.period) || 30}">${totpRemainingLabel(item.totp?.period)}</small>`}</div><small class="item-usage">Dipakai ${item.usageCount ?? 0} kali</small></div>` : `<span>${escapeHtml(accountLabel)}</span><small class="item-usage">${isNote ? 'Terenkripsi di vault' : `Dipakai ${item.usageCount ?? 0} kali`}</small>`}</div>
       <div class="item-actions">
         ${item.deletedAt ? `
           <button class="item-action" data-action="restore" title="Pulihkan" aria-label="Pulihkan ${escapeHtml(item.title)}"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
@@ -1841,7 +1835,7 @@ async function refreshAuthenticatorDetail() {
     // A locked session clears the vault view. Keep this modal quiet if the
     // session changes between two refresh ticks.
   } finally {
-    if (id === authenticatorDetailCurrentId) authenticatorDetailRefreshInFlight = false;
+    authenticatorDetailRefreshInFlight = false;
   }
 }
 
@@ -1922,6 +1916,7 @@ function resetCredentialDetailCopyButtons() {
     [credentialDetailCopyUrlButton, 'Salin alamat situs'],
     [credentialDetailCopyUsernameButton, 'Salin username'],
     [credentialDetailCopyPasswordButton, 'Salin password'],
+    [credentialDetailCopyTotpButton, 'Salin kode 2FA'],
   ];
   for (const [button, label] of buttons) {
     if (!button) continue;
@@ -1962,6 +1957,63 @@ function renderCredentialDetail(item) {
   credentialDetailCopyPasswordButton.disabled = !password;
 }
 
+function pairedAuthenticator(item) {
+  if (!item?.totpItemId) return null;
+  return items.find((candidate) => candidate.id === item.totpItemId && candidate.type === 'authenticator') ?? null;
+}
+
+function hideCredentialDetailTotpCode() {
+  credentialDetailTotpVisible = false;
+  credentialDetailTotpCode.textContent = MASKED_TOTP_CODE;
+  credentialDetailTotpCode.setAttribute('aria-label', 'Kode 2FA disembunyikan');
+  updateSecretToggle(toggleCredentialDetailTotpButton, false, 'kode 2FA');
+}
+
+function renderCredentialDetailTotp(item) {
+  const authenticator = pairedAuthenticator(item);
+  const usable = authenticator && !authenticator.deletedAt ? authenticator : null;
+  credentialDetailTotpId = usable?.id ?? '';
+  hideCredentialDetailTotpCode();
+  credentialDetailTotp.classList.toggle('hidden', !usable);
+  credentialDetailTotpEmpty.classList.toggle('hidden', Boolean(usable));
+  credentialDetailTotpEmptyText.textContent = authenticator
+    ? `“${authenticator.title}” ada di Recycle Bin`
+    : 'Belum dipasangkan';
+  credentialDetailTotpName.textContent = usable
+    ? [usable.title, usable.totp?.account].filter(Boolean).join(' · ')
+    : '';
+  credentialDetailTotpTimer.dataset.period = String(usable?.totp?.period || 30);
+  refreshCredentialDetailTotp();
+}
+
+async function refreshCredentialDetailTotp() {
+  const id = credentialDetailTotpId;
+  if (!id) return;
+  credentialDetailTotpTimer.textContent = totpRemainingLabel(credentialDetailTotpTimer.dataset.period);
+  if (!credentialDetailTotpVisible) return;
+  try {
+    const code = (await window.passsa.listTotpCodes([id]))?.[id]?.code;
+    // The window can close, or the code can be hidden, while this waits.
+    if (id !== credentialDetailTotpId || !credentialDetailTotpVisible) return;
+    if (!code) return hideCredentialDetailTotpCode();
+    credentialDetailTotpCode.textContent = formatAuthenticatorCode(code);
+    credentialDetailTotpCode.setAttribute('aria-label', `Kode 2FA ${code}`);
+  } catch {
+    if (id === credentialDetailTotpId) hideCredentialDetailTotpCode();
+  }
+}
+
+function toggleCredentialDetailTotp() {
+  if (!credentialDetailTotpId) return;
+  if (credentialDetailTotpVisible) {
+    hideCredentialDetailTotpCode();
+    return;
+  }
+  credentialDetailTotpVisible = true;
+  updateSecretToggle(toggleCredentialDetailTotpButton, true, 'kode 2FA');
+  refreshCredentialDetailTotp();
+}
+
 async function openCredentialDetail(id) {
   const requestId = ++credentialDetailOpenRequestId;
   try {
@@ -1971,6 +2023,7 @@ async function openCredentialDetail(id) {
     rememberModalFocus(credentialDetailModal);
     credentialDetailCurrentItem = item;
     renderCredentialDetail(item);
+    renderCredentialDetailTotp(item);
     credentialDetailModal.classList.remove('hidden');
     requestAnimationFrame(() => closeCredentialDetailButton.focus());
   } catch (error) {
@@ -1984,6 +2037,8 @@ function closeCredentialDetail() {
   credentialDetailOpenRequestId += 1;
   credentialDetailCopyRequestId += 1;
   credentialDetailCurrentItem = null;
+  credentialDetailTotpId = '';
+  hideCredentialDetailTotpCode();
   window.clearTimeout(credentialDetailCopyFeedbackTimer);
   credentialDetailCopyFeedbackTimer = null;
   resetCredentialDetailCopyButtons();
@@ -2049,6 +2104,32 @@ async function copyCredentialDetailField(field) {
       button.disabled = false;
       button.removeAttribute('aria-busy');
     }
+  }
+}
+
+async function copyCredentialDetailTotp() {
+  const id = credentialDetailTotpId;
+  if (!id) return;
+  const requestId = ++credentialDetailCopyRequestId;
+  const button = credentialDetailCopyTotpButton;
+  button.disabled = true;
+  try {
+    const usage = await window.passsa.copyTotpCode(id);
+    const authenticator = items.find((candidate) => candidate.id === id);
+    if (authenticator) {
+      authenticator.usageCount = usage.usageCount;
+      authenticator.lastUsedAt = usage.lastUsedAt;
+    }
+    showVaultNotice('Kode 2FA disalin. Clipboard dibersihkan dalam 30 detik.');
+    if (id !== credentialDetailTotpId || requestId !== credentialDetailCopyRequestId) return;
+    button.classList.add('copy-success');
+    button.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i>';
+    window.clearTimeout(credentialDetailCopyFeedbackTimer);
+    credentialDetailCopyFeedbackTimer = window.setTimeout(resetCredentialDetailCopyButtons, 1200);
+  } catch (error) {
+    showVaultNotice(error.message || 'Kode 2FA tidak dapat disalin.', true);
+  } finally {
+    button.disabled = false;
   }
 }
 
@@ -3309,6 +3390,22 @@ async function loadItems() {
   }
 }
 
+function renderTotpItemOptions(item) {
+  const paired = pairedAuthenticator(item);
+  const options = items
+    .filter((candidate) => candidate.type === 'authenticator' && (!candidate.deletedAt || candidate === paired))
+    .sort((left, right) => left.title.localeCompare(right.title, 'id', { sensitivity: 'base' }));
+  itemTotpItem.innerHTML = `<option value="">Tidak dipasangkan</option>${options.map((candidate) => {
+    const label = [candidate.title, candidate.totp?.account].filter(Boolean).join(' · ');
+    return `<option value="${escapeHtml(candidate.id)}">${escapeHtml(label)}${candidate.deletedAt ? ' (di Recycle Bin)' : ''}</option>`;
+  }).join('')}`;
+  itemTotpItem.value = paired?.id ?? '';
+  itemTotpItem.disabled = options.length === 0;
+  itemTotpItemHelp.textContent = options.length
+    ? 'Kode 2FA pilihan Anda akan tampil di detail credential ini.'
+    : 'Belum ada item Authenticator. Buat dulu lewat tombol Authenticator di sidebar.';
+}
+
 function openItemModal(item = null) {
   itemForm.reset();
   setInlineMessage(itemMessage, '');
@@ -3324,6 +3421,7 @@ function openItemModal(item = null) {
   document.querySelector('#item-password').type = 'password';
   updateSecretToggle(document.querySelector('#toggle-item-password'), false);
   document.querySelector('#item-url').value = item?.url ?? '';
+  renderTotpItemOptions(item);
   itemTotpIssuer.value = item?.totp?.issuer ?? '';
   itemTotpAccount.value = item?.totp?.account ?? '';
   itemTotpSecret.value = item?.totp?.secret ?? '';
@@ -4620,7 +4718,9 @@ toggleCredentialDetailPasswordButton?.addEventListener('click', toggleCredential
 credentialDetailCopyUrlButton?.addEventListener('click', () => copyCredentialDetailField('url'));
 credentialDetailCopyUsernameButton?.addEventListener('click', () => copyCredentialDetailField('username'));
 credentialDetailCopyPasswordButton?.addEventListener('click', () => copyCredentialDetailField('password'));
-credentialDetailEditButton?.addEventListener('click', async () => {
+toggleCredentialDetailTotpButton?.addEventListener('click', toggleCredentialDetailTotp);
+credentialDetailCopyTotpButton?.addEventListener('click', copyCredentialDetailTotp);
+async function editCredentialFromDetail() {
   const id = credentialDetailCurrentItem?.id;
   if (!id) return;
   try {
@@ -4630,7 +4730,15 @@ credentialDetailEditButton?.addEventListener('click', async () => {
   } catch (error) {
     showVaultNotice(error.message || 'Credential tidak dapat diedit.', true);
   }
+}
+credentialDetailEditButton?.addEventListener('click', editCredentialFromDetail);
+credentialDetailPairTotpButton?.addEventListener('click', async () => {
+  await editCredentialFromDetail();
+  if (itemModal.classList.contains('hidden')) return;
+  itemTotpItem.scrollIntoView({ block: 'center' });
+  itemTotpItem.focus({ preventScroll: true });
 });
+window.setInterval(refreshTotpTimers, 1000);
 
 itemForm.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -4650,6 +4758,7 @@ itemForm.addEventListener('submit', async (event) => {
     tags: document.querySelector('#item-tags').value,
     fields: collectCustomFields(),
   };
+  if (payload.type === 'login') payload.totpItemId = itemTotpItem.value;
   if (payload.type === 'authenticator') {
     payload.totp = {
       issuer: itemTotpIssuer.value,

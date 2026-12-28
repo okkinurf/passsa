@@ -4,13 +4,27 @@ Perubahan release terbaru dirangkum di sini. Riwayat versi sebelumnya tersedia d
 
 ## [Belum dirilis]
 
+## [0.4.0] - 2026-12-28
+
+### Ditambahkan
+
+- Credential dapat dipasangkan dengan item Authenticator. Detail credential menampilkan kode 2FA pasangannya (tersembunyi sampai dibuka), sisa waktunya, dan tombol salin. Pasangan ikut tersimpan di backup terenkripsi, tetapi tidak di CSV.
+
+### Diubah
+
+- Kode 2FA di daftar dan Quick Access selalu tampil sebagai `*** ***`. Kode tetap dapat disalin, dan dapat dibaca di detail Authenticator.
+
+### Diperbaiki
+
+- Hitung mundur kode 2FA di daftar kini berjalan setiap detik; sebelumnya berhenti sampai daftar digambar ulang.
+
 ### Keamanan
 
 - Dependensi npm untuk pengembangan (electron, undici, tar, cross-spawn, minimatch, semver, glob, fast-uri) dan crate `cookie` diperbarui ke versi yang ditambal; `npm audit` kini melaporkan 0 kerentanan.
 
 ### Dokumentasi
 
-- README dan batas yang diketahui kini menjelaskan keadaan aplikasi pada 0.3.1.
+- README dan batas yang diketahui kini menjelaskan keadaan aplikasi saat ini, termasuk pembuat password dan 2FA.
 
 ## [0.3.1] - 2026-12-25
 

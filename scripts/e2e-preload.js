@@ -6,7 +6,7 @@ const seedItems = [
 ];
 const requestedItemCount = Math.max(2, Math.min(Number.parseInt(process.env.PASSA_E2E_ITEMS ?? '2', 10) || 2, 5000));
 let items = Array.from({ length: requestedItemCount }, (_, index) => {
-  if (index < seedItems.length) return structuredClone(seedItems[index]);
+  if (index < seedItems.length) return { type: 'login', ...structuredClone(seedItems[index]) };
   const id = String(index + 1);
   const group = index % 2 === 0 ? 'Internet/Coding' : 'Rumah/Network';
   return {

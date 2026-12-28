@@ -1357,17 +1357,7 @@ function registerIpc() {
     if (!authService?.session()) return { ok: false, code: 'LOCKED', message: 'Buka PassSa untuk membuka Quick Access.' };
     const entries = await vaultService.list();
     const items = entries.filter((entry) => !entry.deletedAt).map(publicQuickAccessEntry);
-    const totpCodes = await vaultService.getTotpCodes(items.filter((entry) => entry.type === 'authenticator').map((entry) => entry.id));
-    return {
-      ok: true,
-      items: items.map((entry) => entry.type === 'authenticator'
-        ? { ...entry, totpCode: totpCodes[entry.id]?.code || '', totpRemaining: totpCodes[entry.id]?.remaining || 0 }
-        : entry),
-    };
-  });
-  quickHandle('quick-access:totp-codes', async (ids) => {
-    if (!authService?.session()) return {};
-    return vaultService.getTotpCodes(ids);
+    return { ok: true, items };
   });
   quickHandle('quick-access:clear-recent', async () => {
     if (!authService?.session()) return { ok: false, code: 'LOCKED', message: 'Vault sedang terkunci.' };
