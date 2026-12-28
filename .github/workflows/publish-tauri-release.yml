@@ -103,9 +103,9 @@ jobs:
           $version = $env:RELEASE_TAG.Substring(1)
           $files = @(Get-ChildItem -LiteralPath 'release-artifacts' -Recurse -File)
           $installerMatches = @($files | Where-Object { $_.Name -eq "PassSa_${version}_x64-setup.exe" })
-          $dmgMatches = @($files | Where-Object { $_.Extension -ieq '.dmg' })
-          $appImageMatches = @($files | Where-Object { $_.Extension -ieq '.appimage' })
-          $debMatches = @($files | Where-Object { $_.Extension -ieq '.deb' })
+          $dmgMatches = @($files | Where-Object { $_.Name -eq "PassSa_${version}_aarch64.dmg" })
+          $appImageMatches = @($files | Where-Object { $_.Name -eq "PassSa_${version}_amd64.AppImage" })
+          $debMatches = @($files | Where-Object { $_.Name -eq "PassSa_${version}_amd64.deb" })
           if ($installerMatches.Count -ne 1 -or $dmgMatches.Count -ne 1 -or $appImageMatches.Count -ne 1 -or $debMatches.Count -ne 1) {
             throw 'Build harus menghasilkan tepat satu installer Windows, DMG macOS, AppImage, dan paket deb Linux.'
           }
