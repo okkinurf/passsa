@@ -11,7 +11,7 @@
 
 Terenkripsi, tanpa akun cloud, untuk Windows, macOS, dan Linux.
 
-![Versi](https://img.shields.io/github/v/release/okkinurf/passsa?include_prereleases&label=rilis)
+![Versi](https://img.shields.io/github/v/release/okkinurf/passsa?label=rilis)
 ![Tauri v2](https://img.shields.io/badge/Tauri-v2-24C8DB?logo=tauri&logoColor=white)
 ![Windows, macOS, Linux](https://img.shields.io/badge/desktop-Windows%20%7C%20macOS%20%7C%20Linux-3569a8)
 
@@ -27,7 +27,7 @@ Terenkripsi, tanpa akun cloud, untuk Windows, macOS, dan Linux.
 </div>
 
 > [!WARNING]
-> PassSa masih **development preview** dan belum diaudit keamanan oleh pihak independen. Jangan jadikan satu-satunya tempat menyimpan password penting, dan buat backup terenkripsi sebelum mencoba.
+> Keamanan PassSa **belum diaudit** oleh pihak independen. Jangan jadikan satu-satunya tempat menyimpan password penting, dan buat backup terenkripsi sebelum mencoba.
 
 ## Unduh
 

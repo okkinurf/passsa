@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.event.release.prerelease == true && github.event.release.draft == false
+    if: github.event.release.draft == false
     name: Attach verified platform installers
     runs-on: windows-latest
     timeout-minutes: 30
@@ -26,11 +26,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_ID: ${{ github.event.release.id }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
-          RELEASE_PRERELEASE: ${{ github.event.release.prerelease }}
           RELEASE_DRAFT: ${{ github.event.release.draft }}
         run: |
-          if ($env:RELEASE_PRERELEASE -ne 'true' -or $env:RELEASE_DRAFT -ne 'false') {
-            throw 'Workflow hanya memublikasikan prerelease yang sudah diterbitkan.'
+          if ($env:RELEASE_DRAFT -ne 'false') {
+            throw 'Workflow hanya memproses release yang sudah diterbitkan.'
           }
           if ($env:RELEASE_TAG -notmatch '^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$') {
             throw 'Tag release harus mengikuti format versi vMAJOR.MINOR.PATCH.'
@@ -38,7 +37,7 @@ jobs:
           $version = $Matches[1]
 
           $release = gh api "repos/$env:GITHUB_REPOSITORY/releases/$env:RELEASE_ID" | ConvertFrom-Json
-          if ($LASTEXITCODE -ne 0 -or $release.tag_name -ne $env:RELEASE_TAG -or !$release.prerelease -or $release.draft) {
+          if ($LASTEXITCODE -ne 0 -or $release.tag_name -ne $env:RELEASE_TAG -or $release.draft) {
             throw 'Metadata release GitHub tidak cocok dengan event published.'
           }
           $tagReference = [uri]::EscapeDataString($env:RELEASE_TAG)
@@ -92,7 +91,7 @@ jobs:
           path: release-artifacts
           merge-multiple: true
 
-      - name: Verify installers and attach them to the prerelease
+      - name: Verify installers, attach them, and finalize the release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -139,10 +138,13 @@ jobs:
           & gh release upload $env:RELEASE_TAG @uploadPaths --repo $env:GITHUB_REPOSITORY --clobber
           if ($LASTEXITCODE -ne 0) { throw 'Gagal mengunggah aset platform dan checksum.' }
 
-          $notes = @"
+          # Catatan yang ditulis pengelola dipertahankan; catatan bawaan hanya mengisi release tanpa catatan.
+          $currentNotes = gh release view $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY --json body --jq .body
+          if ($LASTEXITCODE -ne 0) { throw 'Aset berhasil diunggah, tetapi catatan release tidak dapat dibaca.' }
+          $defaultNotes = @"
           ## PassSa $env:RELEASE_TAG — Tauri v2
 
-          Pratinjau desktop PassSa dengan vault lokal terenkripsi dan sinkronisasi cloud opsional.
+          Pengelola password desktop dengan vault lokal terenkripsi dan sinkronisasi cloud opsional.
 
           ### Unduhan
           - Windows x64: installer NSIS yang ditandatangani sertifikat self-signed.
@@ -159,7 +161,15 @@ jobs:
           ### Catatan keamanan
           Installer Windows ditandatangani dengan sertifikat self-signed. Windows tidak mempercayainya secara default, sehingga SmartScreen mungkin menampilkan peringatan. Tanda tangan memverifikasi integritas, bukan identitas publisher publik.
 
-          Ini prerelease pengembangan dan belum menjalani audit keamanan independen. Uji dengan data non-kritis dan simpan backup terenkripsi. Profil Tauri berbeda dari Electron lama; tidak ada migrasi otomatis.
+          PassSa belum menjalani audit keamanan independen. Jangan jadikan satu-satunya tempat menyimpan password penting, dan simpan backup terenkripsi. Profil Tauri berbeda dari Electron lama; tidak ada migrasi otomatis.
           "@
-          gh release edit $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY --title "PassSa $env:RELEASE_TAG — Tauri v2 Development Preview" --notes $notes --prerelease
-          if ($LASTEXITCODE -ne 0) { throw 'Aset berhasil diunggah, tetapi catatan release gagal diperbarui.' }
+          # Release baru menjadi Latest setelah semua aset lolos pemeriksaan. Versi bersufiks (misalnya 1.0.0-beta.1) tetap prerelease.
+          $statusFlags = if ($version.Contains('-')) { @('--prerelease') } else { @('--prerelease=false', '--latest') }
+          $editArguments = @('--title', "PassSa $env:RELEASE_TAG") + $statusFlags
+          if ([string]::IsNullOrWhiteSpace($currentNotes -join "`n")) {
+            $notesFile = Join-Path $env:RUNNER_TEMP 'release-notes.md'
+            $defaultNotes | Set-Content -LiteralPath $notesFile -Encoding utf8
+            $editArguments += @('--notes-file', $notesFile)
+          }
+          & gh release edit $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY @editArguments
+          if ($LASTEXITCODE -ne 0) { throw 'Aset berhasil diunggah, tetapi judul, catatan, atau status release gagal diperbarui.' }

@@ -42,7 +42,7 @@ test('signed installer build never publishes implicitly through electron-builder
   assert.match(packageJson.scripts['dist:signed'], /--publish never/);
 });
 
-test('Tauri release publisher only runs for published prereleases and validates platform artifacts', () => {
+test('Tauri release publisher only runs for published releases and validates platform artifacts', () => {
   const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'publish-tauri-release.yml'), 'utf8');
   assert.match(workflow, /tauri-desktop-build\.yml/);
   assert.match(workflow, /release:\s*\n\s+types:\s+\[published\]/);
@@ -54,6 +54,11 @@ test('Tauri release publisher only runs for published prereleases and validates 
   assert.match(workflow, /Name -eq "PassSa_\$\{version\}_amd64\.AppImage"/);
   assert.match(workflow, /Name -eq "PassSa_\$\{version\}_amd64\.deb"/);
   assert.match(workflow, /gh release upload/);
+  assert.match(workflow, /if: github\.event\.release\.draft == false/);
+  const uploadIndex = workflow.indexOf('gh release upload');
+  const promoteIndex = workflow.indexOf("'--prerelease=false', '--latest'");
+  assert.ok(uploadIndex > 0 && promoteIndex > uploadIndex, 'release may become Latest only after verified assets are uploaded');
+  assert.match(workflow, /\$version\.Contains\('-'\)\) \{ @\('--prerelease'\) \}/);
   assert.match(workflow, /gh release edit/);
   assert.doesNotMatch(workflow, /Cert:\\CurrentUser\\Root/);
 });

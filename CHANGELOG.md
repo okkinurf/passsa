@@ -4,6 +4,10 @@ Perubahan release terbaru dirangkum di sini. Riwayat versi sebelumnya tersedia d
 
 ## [Belum dirilis]
 
+### Dokumentasi
+
+- PassSa kini terbit sebagai rilis biasa, bukan lagi development preview. Peringatan bahwa keamanannya belum diaudit secara independen tetap berlaku.
+
 ## [0.4.0] - 2026-12-28
 
 ### Ditambahkan

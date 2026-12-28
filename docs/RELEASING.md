@@ -1,6 +1,6 @@
 # Proses release PassSa
 
-Workflow release hanya menerbitkan prerelease yang tag versinya cocok dengan `package.json` dan menunjuk ke commit `main` yang memiliki build Tauri sukses.
+Workflow release hanya memasang installer pada release yang tag versinya cocok dengan `package.json` dan menunjuk ke commit `main` yang memiliki build Tauri sukses.
 
 ## Pengaturan repository satu kali
 
@@ -12,15 +12,16 @@ Workflow release hanya menerbitkan prerelease yang tag versinya cocok dengan `pa
 
 Signing job untuk `main` gagal jika environment atau konfigurasinya belum lengkap. Build pull request memakai installer unsigned dan tidak menerima secret signing.
 
-## Menerbitkan prerelease
+## Menerbitkan versi baru
 
 1. Pastikan perubahan sudah masuk ke `main` lewat pull request dan build Tauri untuk commit tersebut berhasil.
 2. Buat tag `vMAJOR.MINOR.PATCH` pada commit itu, dengan nilainya sama persis dengan versi di `package.json`.
-3. Buat dan terbitkan GitHub prerelease untuk tag tersebut.
+3. Buat dan terbitkan GitHub release untuk tag tersebut dengan pilihan **Set as a pre-release**, beserta catatan rilisnya. Status ini hanya sementara, agar halaman Latest tidak menampilkan versi yang belum punya installer.
 4. Workflow `Publish Tauri release assets` berjalan otomatis. Workflow memeriksa sumber build, tag, versi, kelengkapan platform, serta signature installer Windows; kemudian membuat `SHA256SUMS.txt` dan menambahkan empat paket installer.
+5. Setelah semua aset terpasang, workflow mengubahnya menjadi rilis biasa bertanda **Latest**. Versi bersufiks, misalnya `1.0.0-beta.1`, tetap prerelease. Catatan rilis yang sudah ditulis dipertahankan; catatan bawaan hanya dipakai jika kosong.
 
-Jika validasi gagal, workflow tidak menerbitkan aset. Perbaiki penyebabnya, pastikan ada build sukses untuk commit tag tersebut, lalu jalankan ulang workflow gagal atau ubah release menjadi draft dan terbitkan kembali. Jangan unggah file yang belum lolos pemeriksaan signature dan checksum secara manual.
+Jika validasi gagal, workflow tidak menerbitkan aset dan release tetap prerelease. Perbaiki penyebabnya, pastikan ada build sukses untuk commit tag tersebut, lalu jalankan ulang workflow gagal atau ubah release menjadi draft dan terbitkan kembali. Jangan unggah file yang belum lolos pemeriksaan signature dan checksum secara manual.
 
 ## Batas kepercayaan
 
-Sertifikat Windows self-signed memverifikasi integritas file tetapi tidak membuat publisher dipercaya oleh Windows. Release PassSa tetap development preview, belum menjalani audit keamanan independen. Distribusikan checksum melalui kanal tepercaya dan jangan memakai build ini untuk credential kritis.
+Sertifikat Windows self-signed memverifikasi integritas file tetapi tidak membuat publisher dipercaya oleh Windows. PassSa belum menjalani audit keamanan independen. Distribusikan checksum melalui kanal tepercaya dan jangan memakai build ini untuk credential kritis.
