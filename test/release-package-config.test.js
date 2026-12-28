@@ -50,9 +50,9 @@ test('Tauri release publisher only runs for published prereleases and validates 
   assert.match(workflow, /actions\/download-artifact@[0-9a-f]{40}\s+# v8/);
   assert.match(workflow, /head_branch -eq 'main'/);
   assert.match(workflow, /head_sha -eq \$tagCommit/);
-  assert.match(workflow, /\.dmg/);
-  assert.match(workflow, /\.appimage/);
-  assert.match(workflow, /\.deb/);
+  assert.match(workflow, /Name -eq "PassSa_\$\{version\}_aarch64\.dmg"/);
+  assert.match(workflow, /Name -eq "PassSa_\$\{version\}_amd64\.AppImage"/);
+  assert.match(workflow, /Name -eq "PassSa_\$\{version\}_amd64\.deb"/);
   assert.match(workflow, /gh release upload/);
   assert.match(workflow, /gh release edit/);
   assert.doesNotMatch(workflow, /Cert:\\CurrentUser\\Root/);
