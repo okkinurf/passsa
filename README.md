@@ -22,7 +22,7 @@ Terenkripsi, tanpa akun cloud, untuk Windows, macOS, dan Linux.
   <img src="docs/screenshots/daftar-item.png" alt="Daftar item di vault PassSa" width="760" />
 </picture>
 
-<sub>Semua akun pada gambar adalah data contoh.</sub>
+<sub>Semua akun, password, dan kode pada gambar di halaman ini adalah data contoh.</sub>
 
 </div>
 
@@ -80,16 +80,61 @@ Tanda tangan self-signed **bukan** verifikasi penerbit oleh lembaga sertifikat p
 | | |
 | --- | --- |
 | **Vault** | Login, secure note, custom field, kategori, grup, tag, favorit, riwayat, recycle bin, dan pencarian. |
-| **Authenticator** | Menyimpan kunci TOTP terenkripsi, menampilkan kode berjalan, dan menyalinnya dengan sekali klik. |
+| **Password** | Pembuat password acak 20 karakter dan riwayat 10 password terakhir per item. [Selengkapnya](#password) |
+| **Authenticator** | Menyimpan kunci TOTP terenkripsi, menampilkan kode berjalan, dan menyalinnya dengan sekali klik. [Selengkapnya](#kode-2fa) |
 | **Quick Access** | Tekan `Alt + Shift + P` untuk mencari dan menyalin credential selama PassSa terbuka. |
-| **Cara masuk** | Password, password + TOTP, atau buka langsung di perangkat pribadi. |
+| **Cara masuk** | Password, password + TOTP, atau buka langsung di perangkat pribadi. [Selengkapnya](#masuk-dengan-2fa) |
 | **Backup** | Ekspor dan impor file `.passsa` terenkripsi. CSV tersedia, tetapi isinya tidak terenkripsi. |
 | **Sinkronisasi** | Opsional dan manual, melalui Google Drive atau Amazon S3/S3-compatible. |
 | **Tampilan** | Mode terang, gelap, atau ikut sistem, sepuluh warna aksen, dan opasitas jendela. |
 | **Pembaruan** | Memberi tahu bila ada versi baru. Pemasangan tetap Anda lakukan sendiri. |
 
+### Password
+
+- **Buat Password** mengisi password acak 20 karakter berisi huruf, angka, dan simbol, tanpa karakter yang mudah tertukar seperti `0`, `O`, `1`, dan `l`.
+- **Password History** menyimpan 10 password sebelumnya untuk setiap item, terenkripsi bersama vault.
+- **Tersembunyi secara bawaan.** Tekan ikon mata untuk melihat, atau salin tanpa menampilkannya.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/buat-password-gelap.png" />
+  <img src="docs/screenshots/buat-password.png" alt="Form item dengan password acak dan riwayat password" width="380" />
+</picture>
+
+### Kode 2FA
+
+PassSa dapat membuat kode verifikasi untuk akun Anda di layanan lain, tanpa koneksi internet.
+
+- **Tambahkan** dengan kunci setup Base32 atau URI `otpauth://` dari layanan tersebut.
+- **Sesuaikan** bila diminta layanan: 6 atau 8 digit, SHA-1, SHA-256, atau SHA-512, dan periode 15 sampai 120 detik.
+- **Salin** kode dari daftar item, halaman detail, atau Quick Access.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/authenticator-gelap.png" />
+  <img src="docs/screenshots/authenticator.png" alt="Detail Authenticator dengan kode 2FA berjalan" width="360" />
+</picture>
+
+> [!TIP]
+> Menyimpan password dan kode 2FA suatu akun di vault yang sama memang praktis, tetapi siapa pun yang berhasil membuka vault memperoleh keduanya. Untuk akun terpenting, pertimbangkan menyimpan kode 2FA di perangkat lain.
+
+### Masuk dengan 2FA
+
+Vault PassSa sendiri juga dapat dilindungi password dan kode 6 digit.
+
+1. Buka **Pengaturan**, lalu pilih **Siapkan Authenticator**.
+2. Masukkan kunci setup ke Google Authenticator atau aplikasi sejenis di ponsel, lalu ketik kode pertamanya.
+3. Simpan 10 recovery code **di luar PassSa**. Kode ini hanya ditampilkan sekali, dan masing-masing berlaku satu kali.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/aktifkan-2fa-gelap.png" />
+  <img src="docs/screenshots/aktifkan-2fa.png" alt="Form mengaktifkan 2FA untuk masuk ke PassSa" width="360" />
+</picture>
+
+Kunci 2FA ini tersimpan di perangkat dan tidak ikut disinkronkan. 2FA tidak dapat dipakai bersamaan dengan opsi buka langsung.
+
 ### Belum tersedia
 
+- Pemindaian kode QR untuk 2FA. Kunci setup dimasukkan secara manual.
+- Pengaturan panjang dan jenis karakter pada pembuat password.
 - Windows Hello, autofill browser, dan minimize-to-tray.
 - Kunci otomatis saat layar dikunci atau perangkat sleep.
 - Sinkronisasi otomatis di latar belakang.
